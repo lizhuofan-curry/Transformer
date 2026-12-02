@@ -145,24 +145,14 @@ return x
 
 ---
 
-## 4. 今天踩过的坑 & 高频疑问 Q&A
+## 4. 高频疑问 Q&A
 
-### Q1：代码运行时报 `SyntaxError: f-string: single '}' is not allowed` 怎么回事？
-- **原因**：`forward` 中的打印语句末尾多写了一个右大括号 `}`：
-  ```python
-  # ❌ 报错
-  print(f'\n截取前{x.size(1)}个位置的编码(因为输入序列只有这么长)}')
-  # ✅ 修复
-  print(f'\n截取前{x.size(1)}个位置的编码(因为输入序列只有这么长)')
-  ```
-- **附带小细节**：`__init__` 中 `self.model = d_model` 语义上写成 `self.d_model = d_model` 更清晰。
-
-### Q2：测试代码里的 `pe.pe` 是什么意思？
+### Q1：测试代码里的 `pe.pe` 是什么意思？
 - **第一个 `pe`**：`PositionalEncoding` 类的实例对象名（`pe = PositionalEncoding(...)`）。
 - **第二个 `.pe`**：对象内部通过 `self.register_buffer('pe', pe)` 绑定上去的位置编码矩阵张量。
 - **建议**：把实例改名为 `pos_encoder`，写成 `pos_encoder.pe` 就不会混淆了。
 
-### Q3：位置编码不参与梯度更新，那 Embedding 怎么更新？
+### Q2：位置编码不参与梯度更新，那 Embedding 怎么更新？
 - 位置编码是固定常量（`requires_grad=False`），不更新是正常的；
 - Embedding 的更新不发生在 `forward` 里，而是发生在外部训练循环的 `loss.backward()` 和 `optimizer.step()` 中；
 - 并且由于 $\frac{\partial (x + pe)}{\partial x} = 1$，反向传播的梯度会完整穿过加法层传回 `nn.Embedding`，完全不影响词向量学习。
