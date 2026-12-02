@@ -1,5 +1,7 @@
 # Transformer 入门实践与底层原理
 
+> **仓库定位**：本仓库专注于 **Transformer 底层原理、核心组件手写实践与相关经典论文精读**（后续的大模型预训练、后训练等内容将在独立仓库中展开）。
+
 从零开始手写并理解 Transformer 的每一个核心组件：不仅跑通代码，更把每一步的**直觉原理、张量维度变化、代码细节和常见疑问**沉淀成一一对应的学习笔记。
 
 ---
@@ -29,8 +31,11 @@ Transformer入门实践和底层原理/
 │   ├── 01_embedding.py
 │   └── 02_positional_encoding.py
 ├── notes/                     # 与示例一一对应的学习笔记与 Q&A
+│   ├── assets/                # 笔记配图与可视化图表（热力图、架构图等）
 │   ├── 01_embedding.md
 │   └── 02_positional_encoding.md
+├── paper_notes/               # 经典论文精读（Attention Is All You Need、RoPE 等）
+│   └── README.md
 ├── pyproject.toml             # 项目依赖配置
 ├── uv.lock                    # 依赖锁定文件
 └── README.md                  # 总导航与学习进度表
