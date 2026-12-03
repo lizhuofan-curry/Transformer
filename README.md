@@ -14,11 +14,12 @@
 | 02 | Positional Encoding（正弦余弦位置编码） | [02_positional_encoding.py](./examples/02_positional_encoding.py) | [02_positional_encoding.md](./notes/02_positional_encoding.md) | ✅ 已完成 |
 | 03 | Self-Attention（缩放点积注意力） | [03_self_attention.py](./examples/03_self_attention.py) | [03_self_attention.md](./notes/03_self_attention.md) | ✅ 已完成 |
 | 04 | Multi-Head Attention（多头注意力） | [04_multi_head_attention.py](./examples/04_multi_head_attention.py) | [04_multi_head_attention.md](./notes/04_multi_head_attention.md) | ✅ 已完成 |
-| 05 | Masks（Padding Mask / Causal Mask） | `05_masks.py` | `05_masks.md` | 📝 计划中 |
-| 06 | Add & Norm（残差连接与层归一化） | `06_add_norm.py` | `06_add_norm.md` | 📝 计划中 |
-| 07 | Feed-Forward Network（前馈网络） | `07_feed_forward.py` | `07_feed_forward.md` | 📝 计划中 |
-| 08 | Encoder & Decoder（编码器与解码器） | `08_encoder_decoder.py` | `08_encoder_decoder.md` | 📝 计划中 |
-| 09 | 完整 Transformer 模型与训练推理 | `09_transformer.py` | `09_transformer.md` | 📝 计划中 |
+| 05 | Padding Mask（填充掩码） | [05_padding_mask.py](./examples/05_padding_mask.py) | [05_padding_mask.md](./notes/05_padding_mask.md) | ✅ 已完成 |
+| 06 | Causal Mask（因果掩码） | `06_causal_mask.py` | `06_causal_mask.md` | 📝 计划中 |
+| 07 | Add & Norm（残差连接与层归一化） | `07_add_norm.py` | `07_add_norm.md` | 📝 计划中 |
+| 08 | Feed-Forward Network（前馈网络） | `08_feed_forward.py` | `08_feed_forward.md` | 📝 计划中 |
+| 09 | Encoder & Decoder（编码器与解码器） | `09_encoder_decoder.py` | `09_encoder_decoder.md` | 📝 计划中 |
+| 10 | 完整 Transformer 模型与训练推理 | `10_transformer.py` | `10_transformer.md` | 📝 计划中 |
 
 ---
 
@@ -32,13 +33,15 @@ Transformer入门实践和底层原理/
 │   ├── 01_embedding.py
 │   ├── 02_positional_encoding.py
 │   ├── 03_self_attention.py
-│   └── 04_multi_head_attention.py
+│   ├── 04_multi_head_attention.py
+│   └── 05_padding_mask.py
 ├── notes/                     # 与示例一一对应的学习笔记与 Q&A
 │   ├── assets/                # 笔记配图与可视化图表（热力图、架构图等）
 │   ├── 01_embedding.md
 │   ├── 02_positional_encoding.md
 │   ├── 03_self_attention.md
-│   └── 04_multi_head_attention.md
+│   ├── 04_multi_head_attention.md
+│   └── 05_padding_mask.md
 ├── paper_notes/               # 经典论文精读（Attention Is All You Need、RoPE 等）
 │   └── README.md
 ├── pyproject.toml             # 项目依赖配置

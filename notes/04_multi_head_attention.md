@@ -1,6 +1,6 @@
 # 04. Multi-Head Attention（多头注意力机制）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/04_multi_head_attention.py](../examples/04_multi_head_attention.py) | **上一篇**：[03. Self-Attention](./03_self_attention.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/04_multi_head_attention.py](../examples/04_multi_head_attention.py) | **上一篇**：[03. Self-Attention](./03_self_attention.md) | **下一篇**：[05. Padding Mask](./05_padding_mask.md)
 
 ---
 

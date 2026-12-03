@@ -24,7 +24,18 @@ def create_padding_mask(input_token_ids:torch.Tensor,pad_token_id:int=0)->torch.
 
     # 第二步：拓展维度，适配多头注意力的广播要求
     # 新增两个维度，分别对应「注意力头维度」「Query序列长度维度」
-    # 最终形状自动适配代码要求的（B，1，L，S）广播格式
+    # 最终形状自动适配代码要求的 (B, 1, 1, S) 广播格式
     padding_mask = valid_position_mask.unsqueeze(1).unsqueeze(2)
 
     return padding_mask
+
+
+if __name__ == "__main__":
+    input_token_ids = torch.tensor([
+        [12, 34, 56, 0, 0],
+        [78, 90, 11, 22, 0],
+    ])
+    padding_mask = create_padding_mask(input_token_ids)
+    print("输入形状:", input_token_ids.shape)
+    print("输出形状:", padding_mask.shape)
+    print("掩码内容:\n", padding_mask)
