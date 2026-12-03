@@ -1,3 +1,4 @@
+import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -64,7 +65,7 @@ class MultiHeadAttention(nn.Module):
         # 缩放的核心原因：当d_k较大时，Q和K的点积结果方差会过大，导致softmax后梯度极小，缩放后可以稳定梯度
         # 维度变换：Q（B，h,L,d_k）* K.transpose(-2,-1) -> socres(B,num_heads,L,S)
         # 其中L是query的序列长度，S是Key的序列长度，Scores表示每个头中query对每个key的原始分数
-        scores = torch.matmul(Q,K.transpose(-2,-1))/torch.sqrt(torch.tensor(d_k,dtype=torch.float32))
+        scores = torch.matmul(Q,K.transpose(-2,-1))/math.sqrt(d_k)
         # scores 维度：(B,num_heads,L,S)
 
         # 应用Mask：如果传入掩码，将掩码的位置的分数设置为负无穷
@@ -93,6 +94,20 @@ class MultiHeadAttention(nn.Module):
         # Step 5:最终输出投影，对拼接后的结果做线性变换，融合不同头学习到的信息
         output = self.W_o(attn_output) # (B,L,d_model)
         return output
+
+
+if __name__ == "__main__":
+    # 模拟输入：B=2（批大小），L=10（序列长度），d_model=512（模型维度）
+    d_model = 512
+    num_heads = 8
+    mha = MultiHeadAttention(d_model=d_model, num_heads=num_heads)
+
+    x = torch.randn(2, 10, d_model)
+    output = mha(x, x, x)  # 自注意力：Q、K、V 来自同一输入
+
+    print(f"输入形状: {x.shape}")
+    print(f"输出形状: {output.shape}")
+    print(f"注意力头数: {mha.num_heads}, 每个头的维度 d_k: {mha.d_k}")
 
 
 
