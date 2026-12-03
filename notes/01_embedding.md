@@ -37,16 +37,16 @@ embedded_scaled = embedded * (d_model ** 0.5)
 
 | 步骤 | 数学维度表示 | 示例形状 | 含义说明 |
 | :--- | :--- | :--- | :--- |
-| 词表权重矩阵 $W_E$ | $W_E \in \mathbb{R}^{V \times d_{\text{model}}}$ | `[30000, 512]` | 可训练参数，存着所有词的向量 |
+| 词表权重矩阵 `W_E` | $W_E \in \mathbb{R}^{V \times d_{\text{model}}}$ | `[30000, 512]` | 可训练参数，存着所有词的向量 |
 | 输入 Token ID | $\text{ids} \in \mathbb{Z}^{B \times L}$ | `[2, 10]` | 2 句话，每句话 10 个词的编号 |
-| 查表输出 $E$ | $E \in \mathbb{R}^{B \times L \times d_{\text{model}}}$ | `[2, 10, 512]` | 每个词变成了 512 维词向量 |
-| 缩放输出 $E_{\text{scaled}}$ | $E_{\text{scaled}} = E \cdot \sqrt{d_{\text{model}}}$ | `[2, 10, 512]` | 形状不变，数值按比例放大 |
+| 查表输出 `E` | $E \in \mathbb{R}^{B \times L \times d_{\text{model}}}$ | `[2, 10, 512]` | 每个词变成了 512 维词向量 |
+| 缩放输出 `E_scaled` | $E_{\text{scaled}} = E \cdot \sqrt{d_{\text{model}}}$ | `[2, 10, 512]` | 形状不变，数值按比例放大 |
 
 ### 两个关键工程细节
 
 1. **为什么 `torch.randint(1, vocab_size, (2, 10))` 从 `1` 开始而不是 `0`？**
    - 通常约定 `0` 作为 `pad_token_id`（把短句子补齐到相同长度的占位符）。模拟有效词时避开 `0`。
-2. **为什么要乘以 $\sqrt{d_{\text{model}}}$ （即 `d_model ** 0.5`）？**
+2. **为什么要乘以 `sqrt(d_model)`（即 `d_model ** 0.5`）？**
    - 遵循原始 Transformer 论文（*Attention Is All You Need*）的设计。
 
 > [!IMPORTANT]
@@ -88,4 +88,4 @@ optimizer.step()               # 5. 真正更新 embedding 权重，让词向量
 ## 4. 总结与延伸思考
 
 * **本节核心**：`nn.Embedding` 完成了从“离散文字编号”到“连续语义向量”的跨越，是整个 Transformer 的第一扇门。
-* **延伸思考**：在完整 Transformer 中，输入端的 Embedding 权重矩阵 $W_E \in \mathbb{R}^{V \times d_{\text{model}}}$ 和最终输出端预测下一个词的线性层权重往往会做**权重共享（Weight Tying）**，既减少大量参数，又能提升语言模型效果（后续会在完整模型章节实现）。
+* **延伸思考**：在完整 Transformer 中，输入端的 Embedding 权重矩阵 `W_E`（形状 `(V, d_model)`）和最终输出端预测下一个词的线性层权重往往会做 **权重共享（Weight Tying）** ，既减少大量参数，又能提升语言模型效果（后续会在完整模型章节实现）。
