@@ -1,6 +1,6 @@
 # 05. Padding Mask（填充掩码）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/05_padding_mask.py](../examples/05_padding_mask.py) | **上一篇**：[04. Multi-Head Attention](./04_multi_head_attention.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/05_padding_mask.py](../examples/05_padding_mask.py) | **上一篇**：[04. Multi-Head Attention](./04_multi_head_attention.md) | **下一篇**：[06. Add & Norm](./06_add_norm.md)
 
 ---
 
