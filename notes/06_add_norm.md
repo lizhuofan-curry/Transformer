@@ -1,6 +1,6 @@
 # 06. Add & Norm（残差连接与层归一化）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/06_add_Norm.py](../examples/06_add_Norm.py) | **上一篇**：[05. Padding Mask](./05_padding_mask.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/06_add_Norm.py](../examples/06_add_Norm.py) | **上一篇**：[05. Padding Mask](./05_padding_mask.md) | **下一篇**：[07. Feed-Forward Network](./07_ffn.md)
 
 ---
 

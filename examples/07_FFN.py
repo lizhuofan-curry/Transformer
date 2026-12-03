@@ -16,4 +16,16 @@ class PositionwiseFFN(nn.Module):
     def forward(self,x:torch.Tensor) -> torch.Tensor:
         # 按照 升维 -> 激活 -> 丢弃 -> 降维 的顺序执行
         return self.linear2(self.dropout(self.activation(self.linear1(x))))
-    
+
+
+if __name__ == "__main__":
+    d_model = 512
+    d_ff = 2048
+    ffn = PositionwiseFFN(d_model=d_model, d_ff=d_ff)
+
+    x = torch.randn(2, 10, d_model)
+    output = ffn(x)
+
+    print(f"输入形状: {x.shape}")
+    print(f"中间隐藏层维度 d_ff: {d_ff}")
+    print(f"输出形状: {output.shape}")

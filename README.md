@@ -16,8 +16,8 @@
 | 04 | Multi-Head Attention（多头注意力） | [04_multi_head_attention.py](./examples/04_multi_head_attention.py) | [04_multi_head_attention.md](./notes/04_multi_head_attention.md) | ✅ 已完成 |
 | 05 | Padding Mask（填充掩码） | [05_padding_mask.py](./examples/05_padding_mask.py) | [05_padding_mask.md](./notes/05_padding_mask.md) | ✅ 已完成 |
 | 06 | Add & Norm（残差连接与层归一化） | [06_add_Norm.py](./examples/06_add_Norm.py) | [06_add_norm.md](./notes/06_add_norm.md) | ✅ 已完成 |
-| 07 | Causal Mask（因果掩码） | `07_causal_mask.py` | `07_causal_mask.md` | 📝 计划中 |
-| 08 | Feed-Forward Network（前馈网络） | `08_feed_forward.py` | `08_feed_forward.md` | 📝 计划中 |
+| 07 | Feed-Forward Network（前馈网络） | [07_FFN.py](./examples/07_FFN.py) | [07_ffn.md](./notes/07_ffn.md) | ✅ 已完成 |
+| 08 | Causal Mask（因果掩码） | `08_causal_mask.py` | `08_causal_mask.md` | 📝 计划中 |
 | 09 | Encoder & Decoder（编码器与解码器） | `09_encoder_decoder.py` | `09_encoder_decoder.md` | 📝 计划中 |
 | 10 | 完整 Transformer 模型与训练推理 | `10_transformer.py` | `10_transformer.md` | 📝 计划中 |
 
@@ -35,7 +35,8 @@ Transformer入门实践和底层原理/
 │   ├── 03_self_attention.py
 │   ├── 04_multi_head_attention.py
 │   ├── 05_padding_mask.py
-│   └── 06_add_Norm.py
+│   ├── 06_add_Norm.py
+│   └── 07_FFN.py
 ├── notes/                     # 与示例一一对应的学习笔记与 Q&A
 │   ├── assets/                # 笔记配图与可视化图表（热力图、架构图等）
 │   ├── 01_embedding.md
@@ -43,7 +44,8 @@ Transformer入门实践和底层原理/
 │   ├── 03_self_attention.md
 │   ├── 04_multi_head_attention.md
 │   ├── 05_padding_mask.md
-│   └── 06_add_norm.md
+│   ├── 06_add_norm.md
+│   └── 07_ffn.md
 ├── paper_notes/               # 经典论文精读（Attention Is All You Need、RoPE 等）
 │   └── README.md
 ├── pyproject.toml             # 项目依赖配置
