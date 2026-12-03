@@ -1,6 +1,6 @@
 # 02. Positional Encoding（正弦余弦位置编码）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/02_positional_encoding.py](../examples/02_positional_encoding.py) | **上一篇**：[01. Token Embedding](./01_embedding.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/02_positional_encoding.py](../examples/02_positional_encoding.py) | **上一篇**：[01. Token Embedding](./01_embedding.md) | **下一篇**：[03. Self-Attention](./03_self_attention.md)
 
 ---
 
