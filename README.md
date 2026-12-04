@@ -1,77 +1,76 @@
 # Transformer 入门实践与底层原理
 
-<p align="left">
-  <img src="https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch" />
-  <img src="https://img.shields.io/badge/进度-7%20%2F%2010%20模块已完成-2EA44F?style=flat-square" alt="Progress" />
-  <img src="https://img.shields.io/badge/笔记风格-直觉拆解%20%2B%20维度对齐-0969DA?style=flat-square" alt="Style" />
-</p>
-
-> [!NOTE]
-> **仓库定位**：本仓库专注于 **Transformer 底层原理、核心组件手写实践与经典论文精读**（后续的大模型预训练、后训练等内容将在独立仓库中展开）。
-
-从零开始手写并理解 Transformer 的每一个核心组件：不仅跑通代码，更把每一步的**直觉类比、张量维度流转、工程细节与真实疑惑**沉淀成与代码一一对应的学习笔记。
+> **这是一份从零手写 Transformer 核心组件的学习指南与代码仓库。**
+>
+> 仓库专注于 **Transformer 底层原理、PyTorch 最小可运行示例与经典论文精读**，力求做到“代码跑得通、维度算得清、直觉讲得透”。（后续的大模型预训练与后训练部分将在独立仓库中展开。）
 
 ---
 
-## 一、核心模块数据流与当前进度
+## 目录
 
-```mermaid
-flowchart LR
-    A["01 Token Embedding ✅"] --> B["02 Positional Encoding ✅"]
-    B --> C["03 Self-Attention ✅"]
-    C --> D["04 Multi-Head Attention ✅"]
-    M1["05 Padding Mask ✅"] -.-> D
-    M2["08 Causal Mask 📝"] -.-> D
-    D --> E["06 Add & Norm ✅"]
-    E --> F["07 Feed-Forward (FFN) ✅"]
-    F --> G["09 Encoder & Decoder 📝"]
-    G --> H["10 完整 Transformer 📝"]
-```
+为了方便按需学习与复习，各章节配套提供 **可独立运行的示例代码**（`examples/`）与 **详细学习笔记**（`notes/`），并标注了以下状态与标签：
+* **`基础`**：Transformer 不可或缺的核心底座，建议按顺序精读并亲手运行代码。
+* **`进阶`**：现代大模型（LLaMA、Qwen 等）的演进与底层工程优化方向。
+* `✅` 已完成 ｜ `📝` 计划中
 
----
+### 一、输入表示层
 
-## 二、分阶段学习路线
+* **01. Token Embedding（词嵌入）** `基础` ✅
+  * 笔记：[01_embedding.md](./notes/01_embedding.md) ｜ 代码：[01_embedding.py](./examples/01_embedding.py)
+  * *内容导读*：理解词表查表字典、`sqrt(d_model)` 缩放的意义，以及 PyTorch 训练闭环中 Embedding 权重如何通过反向传播更新。
+* **02. Positional Encoding（正弦余弦位置编码）** `基础` ✅
+  * 笔记：[02_positional_encoding.md](./notes/02_positional_encoding.md) ｜ 代码：[02_positional_encoding.py](./examples/02_positional_encoding.py)
+  * *内容导读*：用“钟表转速”与“九九乘法表+插空填表”拆解 `sin/cos` 编码、广播机制与 `register_buffer`；延伸对比现代大模型 **RoPE**。
 
-### 阶段 1：输入表示层（让模型读懂“词义”与“顺序”）
+### 二、注意力与掩码机制
 
-| 序号 | 模块主题 | 配套代码 | 学习笔记 | 核心关键词与直觉 | 状态 |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| 01 | Token Embedding（词嵌入） | [01_embedding.py](./examples/01_embedding.py) | [01_embedding.md](./notes/01_embedding.md) | 查表字典、`sqrt(d_model)` 缩放、反向传播更新机制 | ✅ |
-| 02 | Positional Encoding（位置编码） | [02_positional_encoding.py](./examples/02_positional_encoding.py) | [02_positional_encoding.md](./notes/02_positional_encoding.md) | 256 组钟表频率、插空填表、`register_buffer`、广播相加 | ✅ |
+* **03. Self-Attention（缩放点积自注意力）** `基础` ✅
+  * 笔记：[03_self_attention.md](./notes/03_self_attention.md) ｜ 代码：[03_self_attention.py](./examples/03_self_attention.py)
+  * *内容导读*：用“图书馆查书（`Q / K / V`）”彻底分清维度对齐逻辑，手算 4 步过程；延伸对比 PyTorch 原生 SDPA 与 **Flash Attention** 加速生态。
+* **04. Multi-Head Attention（多头注意力机制）** `基础` ✅
+  * 笔记：[04_multi_head_attention.md](./notes/04_multi_head_attention.md) ｜ 代码：[04_multi_head_attention.py](./examples/04_multi_head_attention.py)
+  * *内容导读*：合并投影的工程技巧、`view + transpose + contiguous` 拆头拼头细节；延伸理解 **GQA（分组查询注意力）**。
+* **05. Padding Mask（填充掩码）** `基础` ✅
+  * 笔记：[05_padding_mask.md](./notes/05_padding_mask.md) ｜ 代码：[05_padding_mask.py](./examples/05_padding_mask.py)
+  * *内容导读*：厘清 `PAD` 在 DataLoader 中的产生来源，以及 `[B, 1, 1, S]` 如何通过广播机制屏蔽 4 维注意力分数。
+* **08. Causal Mask（因果掩码）** `基础` 📝
+  * *计划内容*：上三角掩码实现、防止 Decoder 偷看未来信息。
 
-### 阶段 2：核心计算与网络层（理解注意力、掩码与特征加工）
+### 三、网络层与模型组装
 
-| 序号 | 模块主题 | 配套代码 | 学习笔记 | 核心关键词与直觉 | 状态 |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| 03 | Self-Attention（缩放点积注意力） | [03_self_attention.py](./examples/03_self_attention.py) | [03_self_attention.md](./notes/03_self_attention.md) | 图书馆查书（`Q/K/V`）、维度对齐、Flash Attention 生态 | ✅ |
-| 04 | Multi-Head Attention（多头注意力） | [04_multi_head_attention.py](./examples/04_multi_head_attention.py) | [04_multi_head_attention.md](./notes/04_multi_head_attention.md) | 8 个审稿人视角、`view + transpose + contiguous`、GQA 演进 | ✅ |
-| 05 | Padding Mask（填充掩码） | [05_padding_mask.py](./examples/05_padding_mask.py) | [05_padding_mask.md](./notes/05_padding_mask.md) | 2 维对齐成 `[B, 1, 1, S]` 广播、Batch 补 `0` 来源 | ✅ |
-| 06 | Add & Norm（残差连接与层归一化） | [06_add_Norm.py](./examples/06_add_Norm.py) | [06_add_norm.md](./notes/06_add_norm.md) | Pre-Norm vs Post-Norm、`sublayer` 传参、BatchNorm vs LayerNorm | ✅ |
-| 07 | Feed-Forward Network（前馈网络） | [07_FFN.py](./examples/07_FFN.py) | [07_ffn.md](./notes/07_ffn.md) | 逐位置升维 4 倍、ReLU / GELU / SwiGLU 三代演进 | ✅ |
-
-### 阶段 3：模型组装与自回归生成（串联完整 Transformer）
-
-| 序号 | 模块主题 | 配套代码 | 学习笔记 | 核心关键词与直觉 | 状态 |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| 08 | Causal Mask（因果掩码） | `08_causal_mask.py` | `08_causal_mask.md` | 上三角遮罩、防止偷看未来词、Decoder 自回归关键 | 📝 |
-| 09 | Encoder & Decoder（编码器与解码器） | `09_encoder_decoder.py` | `09_encoder_decoder.md` | 堆叠 Block、Cross-Attention 交互 | 📝 |
-| 10 | 完整 Transformer 与训练推理 | `10_transformer.py` | `10_transformer.md` | 权重共享、贪心/采样解码、完整训练闭环 | 📝 |
-
----
-
-## 三、经典论文精读（Paper Notes）
-
-> 入口索引：[paper_notes/README.md](./paper_notes/README.md)
-
-| 序号 | 论文 | 关注重点 | 状态 |
-| :---: | :--- | :--- | :---: |
-| 01 | *Attention Is All You Need* (2017) | Transformer 原始架构、Scaled Dot-Product、Positional Encoding | 📝 计划中 |
-| 02 | *RoFormer: Rotary Position Embedding* (2021) | RoPE 旋转位置编码与长文本外推 | 📝 计划中 |
-| 03 | *FlashAttention* (2022) | HBM / SRAM IO 感知分块计算、显存优化 | 📝 计划中 |
+* **06. Add & Norm（残差连接与层归一化）** `基础` ✅
+  * 笔记：[06_add_norm.md](./notes/06_add_norm.md) ｜ 代码：[06_add_Norm.py](./examples/06_add_Norm.py)
+  * *内容导读*：梳理 `nn.Module` 与 `super().__init__()` 底层作用、Post-Norm vs Pre-Norm（及 `sublayer` 传参陷阱）、BatchNorm vs LayerNorm 对比与 **RMSNorm** 演进。
+* **07. Feed-Forward Network（逐位置前馈网络）** `基础` ✅
+  * 笔记：[07_ffn.md](./notes/07_ffn.md) ｜ 代码：[07_FFN.py](./examples/07_FFN.py)
+  * *内容导读*：理解“先升维 4 倍再降维”与逐位置并行计算；用具体数字直观对比 **ReLU → GELU → SwiGLU** 三代激活函数。
+* **09. Encoder & Decoder（编码器与解码器）** `基础` 📝
+  * *计划内容*：组装完整的 Encoder Layer、Decoder Layer 与 Cross-Attention 交互。
+* **10. 完整 Transformer 模型与训练推理** `进阶` 📝
+  * *计划内容*：权重共享（Weight Tying）、贪心/采样解码、完整训练循环闭环。
 
 ---
 
-## 四、快速开始
+## Paper Notes（经典论文精读）
+
+> 索引主页：[paper_notes/README.md](./paper_notes/README.md)
+
+* **01. *Attention Is All You Need* (2017)** 📝 —— Transformer 原始架构、Scaled Dot-Product、Positional Encoding
+* **02. *RoFormer: Rotary Position Embedding* (2021)** 📝 —— RoPE 旋转位置编码与长文本外推
+* **03. *FlashAttention* (2022)** 📝 —— HBM / SRAM IO 感知分块计算与显存优化
+
+---
+
+## 仓库结构
+
+* `examples/`：按学习顺序组织的独立可运行脚本（每个模块都自带测试打印，跑完即可验证张量维度）。
+* `notes/`：与示例代码一一对应的学习笔记，包含直觉类比、维度表格、高频疑问 Q&A 及 `assets/` 配图目录。
+* `paper_notes/`：Transformer 及核心演进论文的精读笔记。
+* `src/transformer_course/`：后续用于沉淀可复用的模块化组件代码。
+
+---
+
+## 快速开始
 
 本项目使用 `uv` 管理 Python 虚拟环境（`.venv`）：
 
@@ -79,49 +78,15 @@ flowchart LR
 # 1. 同步虚拟环境与依赖
 uv sync
 
-# 2. 运行任意章节的独立示例（以第 07 章为例）
+# 2. 运行任意章节示例（以第 07 章为例）
 .venv/bin/python examples/07_FFN.py
 ```
 
-<details>
-<summary>点击展开完整项目目录结构</summary>
-
-```text
-Transformer入门实践和底层原理/
-├── src/
-│   └── transformer_course/    # 模块化组件与核心实现（逐步沉淀）
-├── examples/                  # 按学习顺序可独立运行的最小示例
-│   ├── 01_embedding.py
-│   ├── 02_positional_encoding.py
-│   ├── 03_self_attention.py
-│   ├── 04_multi_head_attention.py
-│   ├── 05_padding_mask.py
-│   ├── 06_add_Norm.py
-│   └── 07_FFN.py
-├── notes/                     # 与示例一一对应的学习笔记与 Q&A
-│   ├── assets/                # 笔记配图与可视化图表（热力图、架构图等）
-│   ├── 01_embedding.md
-│   ├── 02_positional_encoding.md
-│   ├── 03_self_attention.md
-│   ├── 04_multi_head_attention.md
-│   ├── 05_padding_mask.md
-│   ├── 06_add_norm.md
-│   └── 07_ffn.md
-├── paper_notes/               # 经典论文精读（Attention Is All You Need、RoPE 等）
-│   └── README.md
-├── pyproject.toml             # 项目依赖配置
-├── uv.lock                    # 依赖锁定文件
-└── README.md                  # 总导航与学习进度表
-```
-
-</details>
-
 ---
 
-## 五、笔记编写约定
+## 后续学习路线规划
 
-每篇笔记统一保持以下结构，确保后续随时翻看都能一眼回想起来：
-1. **前言与核心动机**：先用生活化直觉讲清“为什么需要这个模块”。
-2. **数学维度与代码对齐**：把代码每一步与张量形状变化、真实运行输出一一对应。
-3. **高频疑问 Q&A**：沉淀学习过程中的真实卡点与底层原理思考。
-4. **总结与延伸思考**：串联现代大模型演进方向（如 RoPE、GQA、RMSNorm、SwiGLU）。
+本系列将拆分为三个职责清晰的独立仓库，逐步打通大模型全流程：
+1. **阶段一（本仓库）**：Transformer 底层原理与经典论文精读
+2. **阶段二（后续独立仓库）**：LLM 预训练（Pre-training）
+3. **阶段三（后续独立仓库）**：LLM 后训练与对齐（SFT / DPO / RL）
