@@ -1,6 +1,6 @@
 # 07. Feed-Forward Network（逐位置前馈网络）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/07_FFN.py](../examples/07_FFN.py) | **上一篇**：[06. Add & Norm](./06_add_norm.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/07_FFN.py](../examples/07_FFN.py) | **上一篇**：[06. Add & Norm](./06_add_norm.md) | **下一篇**：[08. Encoder Layer](./08_encoder.md)
 
 ---
 

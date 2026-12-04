@@ -33,7 +33,7 @@
 * **05. Padding Mask（填充掩码）** `基础` ✅
   * 笔记：[05_padding_mask.md](./notes/05_padding_mask.md) ｜ 代码：[05_padding_mask.py](./examples/05_padding_mask.py)
   * *内容导读*：厘清 `PAD` 在 DataLoader 中的产生来源，以及 `[B, 1, 1, S]` 如何通过广播机制屏蔽 4 维注意力分数。
-* **08. Causal Mask（因果掩码）** `基础` 📝
+* **09. Causal Mask（因果掩码）** `基础` 📝
   * *计划内容*：上三角掩码实现、防止 Decoder 偷看未来信息。
 
 ### 三、网络层与模型组装
@@ -44,10 +44,11 @@
 * **07. Feed-Forward Network（逐位置前馈网络）** `基础` ✅
   * 笔记：[07_ffn.md](./notes/07_ffn.md) ｜ 代码：[07_FFN.py](./examples/07_FFN.py)
   * *内容导读*：理解“先升维 4 倍再降维”与逐位置并行计算；用具体数字直观对比 **ReLU → GELU → SwiGLU** 三代激活函数。
-* **09. Encoder & Decoder（编码器与解码器）** `基础` 📝
-  * *计划内容*：组装完整的 Encoder Layer、Decoder Layer 与 Cross-Attention 交互。
-* **10. 完整 Transformer 模型与训练推理** `进阶` 📝
-  * *计划内容*：权重共享（Weight Tying）、贪心/采样解码、完整训练循环闭环。
+* **08. Encoder Layer（编码器核心层）** `基础` ✅
+  * 笔记：[08_encoder.md](./notes/08_encoder.md) ｜ 代码：[encoder.py](./src/transformer_course/encoder.py)
+  * *内容导读*：串联多头自注意力、Padding Mask、Add & Norm 与 FFN；厘清类方法与局部函数的 `pickle` 序列化差异，以及多层堆叠时的 `nn.ModuleList` 用法。
+* **10. Decoder & 完整 Transformer 模型** `进阶` 📝
+  * *计划内容*：Decoder Layer、Cross-Attention 交互、权重共享（Weight Tying）与完整训练推理闭环。
 
 ---
 
