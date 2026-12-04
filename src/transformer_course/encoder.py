@@ -1,3 +1,4 @@
+import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -16,26 +17,9 @@ class EncoderLayer(nn.Module):
             dropout:float = 0.1     # Dropout概率(论文默认0.1)
     ):
         super().__init__()
+        self.dropout_p = dropout
+
         # ------------------------------ 组件1:多头注意力(Self-Attention)-----------------------
-        # 先定义单个注意力头的核心计算(Scale Dot-Product Attention)
-        def scale_dot_product_attention(query,key,value,mask=None):
-            d_k = query.size(-1)
-            # 1.计算注意力分数:(B,h,L_q,d_k) * (B,h,d_k,L_k) -> (B,h,L_q,L_k)
-            scores = torch.matmul(query,key.transpose(-2,-1))/torch.sqrt(torch.tensor(d_k,dtype=torch.float32))
-            # 2.应用Padding Mask，屏蔽无效位置
-            if mask is not None:
-                scores = scores.masked_fill(mask==0,float('-inf'))
-            # 3.Softmax归一化，得到注意力权重
-            attn_weights = F.softmax(scores,dim=-1)
-            # 4.注意力权重Dropout(可选，增强增则化)
-            attn_weights = F.dropout(attn_weights,p = dropout,training=self.training)
-            # 5.加权求和，得到单个头的输出
-            output = torch.matmul(attn_weights,value)
-            return output,attn_weights
-
-        # 将局部函数绑定为示例属性，供forward调用(修复AttributeError的核心修改)
-        self.scale_dot_product_attention = scale_dot_product_attention
-
         # 定义多头注意力 (整合单个注意力头，实现并行计算)
         self.num_heads = num_heads
         self.d_k = d_model // num_heads # 每个注意力头的维度(必须能整除d_model)
@@ -65,6 +49,22 @@ class EncoderLayer(nn.Module):
         # --------------------- 组件3: 层归一化 (Post-Norm结构，两个子层各一个)-----------------
         self.norm1 = nn.LayerNorm(d_model)  # 多头自注意力子层的归一化
         self.norm2 = nn.LayerNorm(d_model)  # FFN子层的归一化
+
+    def scale_dot_product_attention(self, query, key, value, mask=None):
+        '''计算缩放点积注意力 (Scaled Dot-Product Attention)'''
+        d_k = query.size(-1)
+        # 1. 计算注意力分数: (B, h, L_q, d_k) * (B, h, d_k, L_k) -> (B, h, L_q, L_k)
+        scores = torch.matmul(query, key.transpose(-2, -1)) / math.sqrt(d_k)
+        # 2. 应用 Padding Mask，屏蔽无效位置
+        if mask is not None:
+            scores = scores.masked_fill(mask == 0, float('-inf'))
+        # 3. Softmax 归一化，得到注意力权重
+        attn_weights = F.softmax(scores, dim=-1)
+        # 4. 注意力权重 Dropout（增强正则化）
+        attn_weights = F.dropout(attn_weights, p=self.dropout_p, training=self.training)
+        # 5. 加权求和，得到输出
+        output = torch.matmul(attn_weights, value)
+        return output, attn_weights
 
     def forward(self,x:torch.Tensor,mask:torch.Tensor = None) -> torch.Tensor:
         '''
