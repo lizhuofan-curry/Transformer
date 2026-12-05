@@ -223,24 +223,31 @@ class TransformerEncoder(nn.Module):
 # 测试代码 (验证单个 Encoder Layer 功能)
 if __name__ == '__main__':
     # 1.初始化单个 Encoder Layer (使用论文默认参数)
-    encoder_layer = EncoderLayer(
+    encoder = TransformerEncoder(
+        vocab_size = 30000,
         d_model = 512,
         num_heads = 8,
         d_ff = 2048,
-        dropout = 0.1
+        num_layers = 6, # 论文默认6
+        max_len = 5000,
+        dropout = 0.1,
+        pad_token_id = 0
     )
 
-    # 2.模拟输入：(B=4,L=32,d_model=512) ->4个样本，每个样本32个token，每个token512维
-    x = torch.randn(4,32,512)
+    # 2.模拟输入：Token ID 序列 (B=4,L=32),模拟padding (不同样本的padding长度不同)
+    input_ids = torch.randint(1,30000,(4,32)) # Token ID 范围：1～29999 (排除pad_token_id = 0)
+    input_ids[0,25:] = 0 # 第一个样本：后7个位置为padding
+    input_ids[1,28:] = 0 # 第二个样本：后4个位置为padding
+    input_ids[2,18:] = 0 # 第三个样本：后14个位置为padding
+    input_ids[3,:] = torch.randint(1,30000,(32,)) # 第四个样本：无padding
 
-    # 3.模拟Padding Mask：(B=4,1,1,L =32),后7个位置padding(0),其余为有效位置(1)
-    mask = torch.ones(4,1,1,32).float()
-    mask[:,:,:,25:] = 0 # 模拟后7个位置为无效padding
+    # 3.前向传播，端到端处理
+    output = encoder(input_ids)
 
-    # 4.前向传播，验证维度一致性
-    output = encoder_layer(x,mask)
+    # 4.打印结果，验证维度和功能
+    print(f'完整 Encoder 输入形状 (Token ID):{input_ids.shape}') # 预期 [4,32]
+    print(f'完整 Encoder 输出形状 (上下文表示):{output.shape}')   #  预期 [4,32,512]
 
-    # 5.打印结果，验证输出维度与输入一致
-    print(f'单个Encoder Layer 输入形状: {x.shape}')     # 预期 torch.size([4,32,512])
-    print(f'单个Encoder Layer 输出形状: {output.shape}')# 预期 torch.size([4,32,512])
-    print(f'单个Encoder Layer实现成功,维度一致')     
+    # 5.统计参数量 (与论文一致，约4400万)
+    total_params = sum(p.numel() for p in encoder.parameters())
+    print(f'完整 Encoder 总参数量：{total_params}')
