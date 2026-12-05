@@ -36,7 +36,7 @@ def create_combined_mask(seq_len,pad_mask):
     # 也就是说：
     # 必须是当前及以前的位置(满足因果)
     # 必须不是padding的位置(满足有效token)
-    # 两个条件同时满足，才能被注意力机制看到
+    # 两个条件同时满足，才能被注意力机制看到/
     combined_mask = causal_mask.unsqueeze(0).unsqueeze(0) & pad_mask
 
     return combined_mask
