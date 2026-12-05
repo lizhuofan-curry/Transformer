@@ -1,6 +1,6 @@
 # 08. Transformer Encoder（完整编码器）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[src/transformer_course/encoder.py](../src/transformer_course/encoder.py) | **上一篇**：[07. Feed-Forward Network](./07_ffn.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[src/transformer_course/encoder.py](../src/transformer_course/encoder.py) | **上一篇**：[07. Feed-Forward Network](./07_ffn.md) | **下一篇**：[09. Causal Mask 与 Decoder 机制](./09_causal_mask.md)
 
 ---
 
