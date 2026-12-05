@@ -115,6 +115,111 @@ class EncoderLayer(nn.Module):
 
         return x
 
+
+class TransformerEncoder(nn.Module):
+    '''
+    完整 Transformer Encoder (端到端处理)
+    包含:输入层:(Token Embedding + Positional Encoding) + N个Encoder Layer 堆叠 + 最终层归一化
+    无外部组件依赖,可直接示例化,训练和推理
+    '''
+    def __init__(
+            self,
+            vocab_size:int = 30000, # 词表大小(与实际任务词表一致，默认30000)
+            d_model:int = 512,      # 模型维度 (与Encoder Layer一致，论文默认512)
+            num_heads:int = 8,      # 注意力头数 (与Encoder Layer一致)
+            d_ff:int = 2048,        # FFN隐藏层维度(与Encoder Layer一致)
+            num_layers:int = 6,     # Encoder Layer 堆叠数(论文默认6层)
+            max_len:int = 5000,     # 最大序列长度(用于预先生成位置编码，默认5000)
+            dropout:float = 0.1,    # Dropout概率(全局统一，与前文一致)
+            pad_token_id:int = 0    # Padding Token的 ID(默认0，与实际数据一致)
+    ):
+        super().__init__()
+        self.d_model = d_model
+        self.pad_token_id = pad_token_id
+        self.num_layers = num_layers
+
+        # -------------- 输入层1:Token Embedding(词元嵌入) ---------------------
+        self.token_embedding = nn.Embedding(
+            num_embeddings=vocab_size,   # 词表大小
+            embedding_dim= d_model,      # 嵌入维度(与d_model一致)
+            padding_idx = pad_token_id  # 指定padding Token的ID，避免更新其嵌入权重
+        )
+
+        # --------------- 输入层2:Positional Encoding(位置编码) --------------------
+        class PositionalEncoding(nn.Module):
+            def __init__(self,d_model,max_len,dropout):
+                super().__init__()
+                self.dropout = nn.Dropout(p=dropout) # 位置编码后的Dropout(输入层位置)
+                self.d_model = d_model
+
+                # 预先生成所有位置的编码：(max_len,d_model)
+                pe = torch.zeros(max_len,d_model)
+                # 生成位置向量 (max_len,1),方便广播
+                position = torch.arange(0,max_len,dtype=torch.float).unsqueeze(1)
+                # 生成频率项:(d_model/2,)避免直接计算大数幂，提升数值稳定性
+                div_term = torch.exp(torch.arange(0,d_model,2).float()*(-math.log(10000.0)/d_model))
+
+                # 填充PE矩阵：偶数维度用sin,奇数维度用cos
+                pe[:,0::2] = torch.sin(position * div_term)
+                pe[:,1::2] = torch.cos(position * div_term)
+
+                # 增加批次维度:(1,max_len,d_model), 方便与embedding广播相加
+                pe = pe.unsqueeze(0)
+
+                # 注册为buffer，不参与梯度更新，随模型保存/加载
+                self.register_buffer('pe',pe)
+
+            def forward(self,x):
+                # 融合位置编码：x (Embedding)+ pe(位置编码) ,只取前L个位置
+                x = x + self.pe[:,:x.size(1),:]
+                # 位置编码后的Dropout (输入层位置)
+                return self.dropout(x)
+
+        self.positional_encoding = PositionalEncoding(d_model,max_len,dropout)
+
+        # -------------------- 核心层：堆叠N个Encoder Layer ---------------
+        # 使用 nn.ModuleList管理，支持多层并行训练，每层拥有独立可学习参数
+        self.layers = nn.ModuleList([
+            EncoderLayer(d_model,num_heads,d_ff,dropout) # 调用前面实现的单个 Encoder Layer
+            for _ in range(num_layers)
+        ])
+
+        # -------------------- 输出层：最终层归一化(可选，稳定输出特征分布) ------------------
+        self.final_norm = nn.LayerNorm(d_model)
+
+
+    def forward(self,input_ids:torch.Tensor) -> torch.Tensor:
+        '''
+        完整 Encoder 前向传播 (端到端)
+        Args:
+            input_ids: 输入Token ID序列,维度(B,L) -> B=批大小,L=序列长度
+        Returns:
+            output:上下文表示，维度(B,L,d_model) -> 每个Token对应一个d_model维的上下文向量
+        '''
+        # --------------------- 步骤1:生成Padding Mask，屏蔽无效位置 -------------------
+        # 维度转换：(B,L) -> (B,1,1,L),适配多头注意力的维度广播
+        mask = (input_ids != self.pad_token_id).unsqueeze(1).unsqueeze(2).float()
+
+        # --------------------- 步骤2:Token Embedding + 缩放 + 位置编码 -----------------
+        # 1. Token Embedding：(B,L) -> (B,L,d_model) 
+        x = self.token_embedding(input_ids)
+        # 2.缩放：乘以\sqrt{d_model}，使embedding与位置编码的量级匹配(避免偏向某一种信息)
+        x = x * (self.d_model ** 0.5)
+        # 3.融合位置编码:(B,L,d_model) + (1,L,d_model)通过广播相加，添加Dropout
+        x = self.positional_encoding(x)
+
+        # ----------------------步骤3:逐层通过N个Encoder Layer------------------------
+        # 循环遍历所有Encoder Layer，传递输入x和mask，每一层输出作为下一层的输入
+        for layer in self.layers:
+            x = layer(x,mask)
+
+        # ---------------------- 步骤4:最终层归一化，输出上下文表示 ---------------------
+        x = self.final_norm(x)
+        return x
+
+
+
+
 # 测试代码 (验证单个 Encoder Layer 功能)
 if __name__ == '__main__':
     # 1.初始化单个 Encoder Layer (使用论文默认参数)
