@@ -19,7 +19,8 @@
 | 07 | Feed-Forward Network（前馈网络） | [07_FFN.py](./examples/07_FFN.py) | [07_ffn.md](./notes/07_ffn.md) | 逐位置升维 4 倍、ReLU / GELU / SwiGLU 三代激活演进 | ✅ 已完成 |
 | 08 | Transformer Encoder（完整编码器） | [encoder.py](./src/transformer_course/encoder.py) | [08_encoder.md](./notes/08_encoder.md) | 单层 `EncoderLayer`、`nn.ModuleList` 堆叠 6 层、端到端维度流转 | ✅ 已完成 |
 | 09 | Causal Mask & Decoder 核心机制 | [08_combined_mask.py](./examples/08_combined_mask.py) | [09_causal_mask.md](./notes/09_causal_mask.md) | 因果/组合掩码、Teacher Forcing 右移、KV Cache、权重共享 | ✅ 已完成 |
-| 10 | Decoder & 完整 Transformer 模型 | `decoder.py` / `transformer.py` | `10_decoder_transformer.md` | Cross-Attention 交互、权重共享、完整训练推理闭环 | 📝 计划中 |
+| 10 | Multi-Head Cross-Attention（多头交叉注意力） | [09_crossattention.py](./examples/09_crossattention.py) | [10_cross_attention.md](./notes/10_cross_attention.md) | `Q` 来自 Decoder / `K,V` 来自 Encoder、`S_tgt × S_src` 权重对齐、只需原句 Padding Mask | ✅ 已完成 |
+| 11 | Decoder & 完整 Transformer 模型 | `decoder.py` / `transformer.py` | `11_decoder_transformer.md` | 组装 `DecoderLayer` / `Decoder`、权重共享、完整训练推理闭环 | 📝 计划中 |
 
 ---
 
@@ -51,7 +52,8 @@ Transformer入门实践和底层原理/
 │   ├── 05_padding_mask.py
 │   ├── 06_add_Norm.py
 │   ├── 07_FFN.py
-│   └── 08_combined_mask.py
+│   ├── 08_combined_mask.py
+│   └── 09_crossattention.py
 ├── notes/                     # 与代码一一对应的学习笔记与 Q&A
 │   ├── assets/                # 笔记配图与可视化图表
 │   ├── 01_embedding.md
@@ -62,7 +64,8 @@ Transformer入门实践和底层原理/
 │   ├── 06_add_norm.md
 │   ├── 07_ffn.md
 │   ├── 08_encoder.md
-│   └── 09_causal_mask.md
+│   ├── 09_causal_mask.md
+│   └── 10_cross_attention.md
 ├── paper_notes/               # 经典论文精读笔记
 │   └── README.md
 ├── pyproject.toml             # 项目依赖配置

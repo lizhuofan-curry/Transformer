@@ -1,6 +1,6 @@
 # 09. Causal Mask 与 Decoder 核心机制学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/08_combined_mask.py](../examples/08_combined_mask.py) | **上一篇**：[08. Transformer Encoder](./08_encoder.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/08_combined_mask.py](../examples/08_combined_mask.py) | **上一篇**：[08. Transformer Encoder](./08_encoder.md) | **下一篇**：[10. Multi-Head Cross-Attention](./10_cross_attention.md)
 
 ---
 

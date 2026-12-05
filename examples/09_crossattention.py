@@ -91,3 +91,22 @@ class MultiHeadCrossAttention(nn.Module):
         attn_output = attn_output.transpose(1,2).contiguous().view(B,S_tgt,D)
         # 最后通过输出投影层，将多头结果映射回d_model维度
         return self.W_o(attn_output),attn_weights
+
+
+if __name__ == "__main__":
+    # 实例化多头交叉注意力层
+    cross_attn = MultiHeadCrossAttention(d_model=512, n_heads=8)
+
+    # 模拟解码器隐藏状态 (B=2, S_tgt=5, d_model=512) 与编码器输出 (B=2, S_src=4, d_model=512)
+    dec_hidden = torch.randn(2, 5, 512)
+    enc_output = torch.randn(2, 4, 512)
+    # 模拟源序列 Padding 掩码 (B=2, 1, 1, S_src=4)，第 1 条样本末尾为 PAD
+    src_mask = torch.tensor([[[[1, 1, 1, 0]]], [[[1, 1, 1, 1]]]], dtype=torch.float32)
+
+    # 前向传播
+    output, attn_weights = cross_attn(dec_hidden, enc_output, src_mask=src_mask)
+
+    print("dec_hidden shape:", dec_hidden.shape)
+    print("enc_output shape:", enc_output.shape)
+    print("output shape:", output.shape)
+    print("attn_weights shape:", attn_weights.shape)
