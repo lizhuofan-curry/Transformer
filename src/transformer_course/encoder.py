@@ -116,6 +116,36 @@ class EncoderLayer(nn.Module):
         return x
 
 
+class PositionalEncoding(nn.Module):
+    def __init__(self,d_model,max_len,dropout):
+        super().__init__()
+        self.dropout = nn.Dropout(p=dropout) # 位置编码后的Dropout(输入层位置)
+        self.d_model = d_model
+
+        # 预先生成所有位置的编码：(max_len,d_model)
+        pe = torch.zeros(max_len,d_model)
+        # 生成位置向量 (max_len,1),方便广播
+        position = torch.arange(0,max_len,dtype=torch.float).unsqueeze(1)
+        # 生成频率项:(d_model/2,)避免直接计算大数幂，提升数值稳定性
+        div_term = torch.exp(torch.arange(0,d_model,2).float()*(-math.log(10000.0)/d_model))
+
+        # 填充PE矩阵：偶数维度用sin,奇数维度用cos
+        pe[:,0::2] = torch.sin(position * div_term)
+        pe[:,1::2] = torch.cos(position * div_term)
+
+        # 增加批次维度:(1,max_len,d_model), 方便与embedding广播相加
+        pe = pe.unsqueeze(0)
+
+        # 注册为buffer，不参与梯度更新，随模型保存/加载
+        self.register_buffer('pe',pe)
+
+    def forward(self,x):
+        # 融合位置编码：x (Embedding)+ pe(位置编码) ,只取前L个位置
+        x = x + self.pe[:,:x.size(1),:]
+        # 位置编码后的Dropout (输入层位置)
+        return self.dropout(x)
+
+
 class TransformerEncoder(nn.Module):
     '''
     完整 Transformer Encoder (端到端处理)
@@ -146,35 +176,6 @@ class TransformerEncoder(nn.Module):
         )
 
         # --------------- 输入层2:Positional Encoding(位置编码) --------------------
-        class PositionalEncoding(nn.Module):
-            def __init__(self,d_model,max_len,dropout):
-                super().__init__()
-                self.dropout = nn.Dropout(p=dropout) # 位置编码后的Dropout(输入层位置)
-                self.d_model = d_model
-
-                # 预先生成所有位置的编码：(max_len,d_model)
-                pe = torch.zeros(max_len,d_model)
-                # 生成位置向量 (max_len,1),方便广播
-                position = torch.arange(0,max_len,dtype=torch.float).unsqueeze(1)
-                # 生成频率项:(d_model/2,)避免直接计算大数幂，提升数值稳定性
-                div_term = torch.exp(torch.arange(0,d_model,2).float()*(-math.log(10000.0)/d_model))
-
-                # 填充PE矩阵：偶数维度用sin,奇数维度用cos
-                pe[:,0::2] = torch.sin(position * div_term)
-                pe[:,1::2] = torch.cos(position * div_term)
-
-                # 增加批次维度:(1,max_len,d_model), 方便与embedding广播相加
-                pe = pe.unsqueeze(0)
-
-                # 注册为buffer，不参与梯度更新，随模型保存/加载
-                self.register_buffer('pe',pe)
-
-            def forward(self,x):
-                # 融合位置编码：x (Embedding)+ pe(位置编码) ,只取前L个位置
-                x = x + self.pe[:,:x.size(1),:]
-                # 位置编码后的Dropout (输入层位置)
-                return self.dropout(x)
-
         self.positional_encoding = PositionalEncoding(d_model,max_len,dropout)
 
         # -------------------- 核心层：堆叠N个Encoder Layer ---------------
@@ -220,9 +221,9 @@ class TransformerEncoder(nn.Module):
 
 
 
-# 测试代码 (验证单个 Encoder Layer 功能)
+# 测试代码 (验证完整 TransformerEncoder 功能)
 if __name__ == '__main__':
-    # 1.初始化单个 Encoder Layer (使用论文默认参数)
+    # 1.初始化完整 TransformerEncoder (使用论文默认参数)
     encoder = TransformerEncoder(
         vocab_size = 30000,
         d_model = 512,

@@ -44,9 +44,9 @@
 * **07. Feed-Forward Network（逐位置前馈网络）** `基础` ✅
   * 笔记：[07_ffn.md](./notes/07_ffn.md) ｜ 代码：[07_FFN.py](./examples/07_FFN.py)
   * *内容导读*：理解“先升维 4 倍再降维”与逐位置并行计算；用具体数字直观对比 **ReLU → GELU → SwiGLU** 三代激活函数。
-* **08. Encoder Layer（编码器核心层）** `基础` ✅
+* **08. Transformer Encoder（完整编码器）** `基础` ✅
   * 笔记：[08_encoder.md](./notes/08_encoder.md) ｜ 代码：[encoder.py](./src/transformer_course/encoder.py)
-  * *内容导读*：串联多头自注意力、Padding Mask、Add & Norm 与 FFN；厘清类方法与局部函数的 `pickle` 序列化差异，以及多层堆叠时的 `nn.ModuleList` 用法。
+  * *内容导读*：完整串联单层 `EncoderLayer` 与端到端 `TransformerEncoder`；详解 `nn.ModuleList` 堆叠 6 层与 `nn.Sequential` 差异、`input_ids (B, L)` 到上下文表示 `(B, L, d_model)` 的端到端维度流转、4 维 Padding Mask 广播对齐以及 Tokenizer/DataLoader 数据来源。
 * **10. Decoder & 完整 Transformer 模型** `进阶` 📝
   * *计划内容*：Decoder Layer、Cross-Attention 交互、权重共享（Weight Tying）与完整训练推理闭环。
 
