@@ -1,6 +1,6 @@
 # 10. Multi-Head Cross-Attention（多头交叉注意力）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/09_crossattention.py](../examples/09_crossattention.py) | **上一篇**：[09. Causal Mask 与 Decoder 机制](./09_causal_mask.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/09_crossattention.py](../examples/09_crossattention.py) | **上一篇**：[09. Causal Mask 与 Decoder 机制](./09_causal_mask.md) | **下一篇**：[11. Transformer Decoder](./11_decoder.md)
 
 ---
 

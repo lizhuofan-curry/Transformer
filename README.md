@@ -20,7 +20,8 @@
 | 08 | Transformer Encoder（完整编码器） | [encoder.py](./src/transformer_course/encoder.py) | [08_encoder.md](./notes/08_encoder.md) | 单层 `EncoderLayer`、`nn.ModuleList` 堆叠 6 层、端到端维度流转 | ✅ 已完成 |
 | 09 | Causal Mask & Decoder 核心机制 | [08_combined_mask.py](./examples/08_combined_mask.py) | [09_causal_mask.md](./notes/09_causal_mask.md) | 因果/组合掩码、Teacher Forcing 右移、KV Cache、权重共享 | ✅ 已完成 |
 | 10 | Multi-Head Cross-Attention（多头交叉注意力） | [09_crossattention.py](./examples/09_crossattention.py) | [10_cross_attention.md](./notes/10_cross_attention.md) | `Q` 来自 Decoder / `K,V` 来自 Encoder、`S_tgt × S_src` 权重对齐、只需原句 Padding Mask | ✅ 已完成 |
-| 11 | Decoder & 完整 Transformer 模型 | `decoder.py` / `transformer.py` | `11_decoder_transformer.md` | 组装 `DecoderLayer` / `Decoder`、权重共享、完整训练推理闭环 | 📝 计划中 |
+| 11 | Transformer Decoder（完整解码器） | [decoder.py](./src/transformer_course/decoder.py) | [11_decoder.md](./notes/11_decoder.md) | 3 子层 `DecoderLayer`、6 层堆叠、自动组合掩码与全遮蔽 `NaN` 保护 | ✅ 已完成 |
+| 12 | 完整 Transformer 模型与训练推理 | `transformer.py` | `12_transformer.md` | 串联 Encoder + Decoder、权重共享（Weight Tying）、训练闭环与自回归生成 | 📝 计划中 |
 
 ---
 
@@ -43,7 +44,8 @@ Transformer入门实践和底层原理/
 ├── src/
 │   └── transformer_course/    # 模块化组件与完整模型实现
 │       ├── __init__.py
-│       └── encoder.py         # EncoderLayer 与完整 TransformerEncoder
+│       ├── encoder.py         # EncoderLayer 与完整 TransformerEncoder
+│       └── decoder.py         # DecoderLayer 与完整 TransformerDecoder
 ├── examples/                  # 按学习顺序可独立运行的最小示例
 │   ├── 01_embedding.py
 │   ├── 02_positional_encoding.py
@@ -65,7 +67,8 @@ Transformer入门实践和底层原理/
 │   ├── 07_ffn.md
 │   ├── 08_encoder.md
 │   ├── 09_causal_mask.md
-│   └── 10_cross_attention.md
+│   ├── 10_cross_attention.md
+│   └── 11_decoder.md
 ├── paper_notes/               # 经典论文精读笔记
 │   └── README.md
 ├── pyproject.toml             # 项目依赖配置
