@@ -1,6 +1,6 @@
 # 11. Transformer Decoder（完整解码器）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[src/transformer_course/decoder.py](../src/transformer_course/decoder.py) | **上一篇**：[10. Multi-Head Cross-Attention](./10_cross_attention.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[src/transformer_course/decoder.py](../src/transformer_course/decoder.py) | **上一篇**：[10. Multi-Head Cross-Attention](./10_cross_attention.md) | **下一篇**：[12. Linear + Softmax 输出层](./12_output_layer.md)
 
 ---
 

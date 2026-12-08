@@ -120,10 +120,19 @@ final_norm (LayerNorm)
 
 **标准做法**：把它挪出来，和 `__init__`、`forward` 平起平坐，第一个参数加上 `self`，并把 `dropout` 概率存成 `self.dropout_p` 供其读取。
 
-### Q2：为什么函数式 `F.dropout` 要传入 `training=self.training`？
+### Q2：Dropout 在 Encoder 中究竟加在哪几处？为什么 `F.dropout` 要传 `training=self.training`？
 
-- `nn.Dropout(...)` 是一个模块层，调用 `model.eval()` 时它会自动关闭丢弃；
-- 但 `F.dropout(...)` 是一个**纯函数**，它自己不知道模型现在是训练还是推理。必须显式传入 `training=self.training`，这样在推理或测试阶段（`model.eval()`）时注意力权重才不会继续被随机丢弃。
+在 Transformer Encoder（默认 `p = 0.1`）中，**Dropout 一共部署在以下 3~4 处关键位置**，各司其职防止过拟合：
+1. **输入表示层（Embedding + PE 相加之后）**：防止模型死记硬背特定位置与特定词向量的固定组合；
+2. **每个子层输出进入残差相加之前**（`x + self.dropout(sublayer_out)`，包括多头自注意力输出后与 FFN 降维输出后）：强迫主干残差与子层增量协同泛化；
+3. **注意力权重矩阵 Softmax 之后**（`F.dropout(attn_weights, ...)`）：随机打断少数几个词之间的过度强绑定，迫使模型兼顾更丰富的上下文线索；
+4. **FFN 中间高维激活函数之后**（`512 -> 2048 -> GELU -> Dropout -> 512`）：抑制 2048 维宽阔隐藏层中的神经元共适应。
+
+> [!TIP]
+> **底层数学机制（Inverted Dropout 倒置缩放）**：
+> - **训练阶段（`model.train()`）**：随机将比例为 $p$ 的元素置为 `0`，同时把**保留下来的元素自动放大 $\frac{1}{1-p}$ 倍**（例如 $p=0.1$ 时乘以 $\frac{1}{0.9} \approx 1.111$），确保输出张量的数学期望总和不变；
+> - **推理阶段（`model.eval()`）**：彻底关闭随机丢弃，也不再做缩放，原样直通输出。
+> - **防坑提醒**：`nn.Dropout(...)` 是模块层，`model.eval()` 时会自动关闭；但 `F.dropout(...)` 是**无状态纯函数**，必须显式传入 `training=self.training`，否则推理时注意力权重仍会被随机抹零！
 
 ### Q3：为什么要用 `nn.ModuleList` 管理多个 layer（而不是普通 `list` 或 `nn.Sequential`）？
 

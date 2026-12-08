@@ -166,4 +166,4 @@ scores.masked_fill(padding_mask == 0, float('-inf'))
 ## 5. 总结与延伸思考
 
 * **本节核心**：Padding Mask 通过 `input_token_ids != pad_token_id` 识别填充位，并利用 `.unsqueeze(1).unsqueeze(2)` 构造 `[B, 1, 1, S]` 形状的轻量掩码，借助 PyTorch 广播机制在零额外内存开销下屏蔽多头注意力中的 `<PAD>` 列。
-* **延伸思考（下一节预告）**：Padding Mask 解决的是“**不看末尾补齐的无效空白**”（Encoder 和 Decoder 都需要）。但在像 GPT 这样的自回归解码器（Decoder）中，模型在预测第 `t + 1` 个词时，绝不能提前偷看第 `t + 1` 个及之后的“**未来词**”。下一节我们将学习 **Causal Mask（因果掩码 / 下三角掩码）**，看看如何防止模型在训练时“作弊”。
+* **延伸思考（后续掩码预告）**：Padding Mask 解决的是“**不看末尾补齐的无效空白**”（Encoder 和 Decoder 都需要）。而在后续的第 09 章进入自回归解码器（Decoder）时，模型在预测下一个词时还绝不能提前偷看后面的“**未来词**”——届时我们将引入 **Causal Mask（因果掩码 / 下三角掩码）** 并与本章的 Padding Mask 组合使用。

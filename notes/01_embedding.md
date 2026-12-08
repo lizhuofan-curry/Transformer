@@ -1,6 +1,6 @@
 # 01. Token Embedding（词嵌入）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/01_embedding.py](../examples/01_embedding.py) | **下一篇**：[02. Positional Encoding](./02_positional_encoding.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/01_embedding.py](../examples/01_embedding.py) | **上一篇**：[00. 导论与架构全景](./00_overview.md) | **下一篇**：[02. Positional Encoding](./02_positional_encoding.md)
 
 ---
 
