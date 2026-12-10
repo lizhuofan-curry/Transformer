@@ -28,6 +28,7 @@
 | 13 | 阶段三：输出与推理 | 解码策略与推理优化 | [10_decoding_strategies.py](./examples/10_decoding_strategies.py) | [13_decoding_and_inference.md](./notes/13_decoding_and_inference.md) | Greedy / Beam Search 长度惩罚、Top-p 核采样与 Temperature、KV Cache 显存公式与 GQA | ✅ 已完成 |
 | 14 | 阶段三：训练与总装 | Transformer 训练工程体系 | [11_train_transformer.py](./examples/11_train_transformer.py) | [14_training_engineering.md](./notes/14_training_engineering.md) | `ignore_index`、Label Smoothing、AdamW、Warmup+Cosine、梯度裁剪与序列翻转收敛闭环 | ✅ 已完成 |
 | 15 | 阶段三：训练与总装 | 完整 Transformer 模型总装与参数精算 | [transformer.py](./src/transformer_course/transformer.py) | [15_full_transformer.md](./notes/15_full_transformer.md) | `encode/decode/forward` 总装、Xavier 初始化防坑、全链路维度追踪与参数实测 | ✅ 已完成 |
+| 16 | 阶段三：真实语料实战 | 《唐诗三百首》上句对下句训练与对诗 | [12_poetry_couplet.py](./examples/12_poetry_couplet.py) | — | 汉字词表、真实语料切分、100 Epoch 收敛与 Greedy / Top-p 现场对诗 | ✅ 已完成 |
 
 ---
 
@@ -84,7 +85,8 @@ Transformer入门实践和底层原理/
 │   ├── 08_combined_mask.py
 │   ├── 09_crossattention.py
 │   ├── 10_decoding_strategies.py    # Greedy / Beam Search / Top-p 与 GQA 实现
-│   └── 11_train_transformer.py      # 第 8 章全套训练工程与序列翻转闭环实战
+│   ├── 11_train_transformer.py      # 第 8 章全套训练工程与序列翻转闭环实战
+│   └── 12_poetry_couplet.py         # 《唐诗三百首》真实语料上句对下句训练与对诗
 ├── notes/                           # 与整个知识体系一一对应的深度学习笔记与 Q&A
 │   ├── assets/                      # 笔记配图与可视化图表目录
 │   ├── 00_overview.md               # 导论：为什么需要 Transformer 与架构全景
@@ -130,6 +132,7 @@ uv sync
 .venv/bin/python src/transformer_course/transformer.py
 .venv/bin/python examples/10_decoding_strategies.py
 .venv/bin/python examples/11_train_transformer.py
+.venv/bin/python examples/12_poetry_couplet.py
 ```
 
 ---
