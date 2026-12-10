@@ -1,6 +1,6 @@
 # 13. 解码策略与推理优化（Greedy / Beam Search / Top-p / KV Cache / GQA）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：待上传 | **上一篇**：[12. Linear + Softmax 输出层](./12_output_layer.md) | **下一篇**：[14. Transformer 训练工程体系](./14_training_engineering.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/10_decoding_strategies.py](../examples/10_decoding_strategies.py) | **上一篇**：[12. Linear + Softmax 输出层](./12_output_layer.md) | **下一篇**：[14. Transformer 训练工程体系](./14_training_engineering.md)
 
 ---
 
@@ -85,7 +85,7 @@ $$\text{KV Cache 显存 (Bytes)} = 2 \times n_{\text{layers}} \times n_{\text{kv
 | **MQA（多查询注意力）** | `32` 个 Q 头 ↔ **共用 `1` 组** KV 头（全员合租） | `3.125%` | 显存极省，但表达能力略有折损 | PaLM、StarCoder |
 | **GQA（分组查询注意力）** | `32` 个 Q 头分 `8` 组 ↔ **`8` 组** KV 头（4 人合租 1 套） | **`25%`（省 75%！）** | **几乎无损（贴近 MHA）且吞吐暴涨** | **Llama 3、Qwen2.5、DeepSeek、Mistral** |
 
-在 PyTorch 实现 `GroupedQueryAttention` 时，GQA 的核心代码只需抓住**“少头投影缓存 + 计算前 `repeat_interleave` 复制对齐”**：
+在 PyTorch 实现 `GroupedQueryAttention` 时，GQA 的核心代码只需抓住“**少头投影缓存 + 计算前 `repeat_interleave` 复制对齐**”：
 
 ```python
 # 以 Llama 3 8B 配置为例：32 个 Q 头，8 个 KV 头（每组 n_groups = 32 // 8 = 4 个 Q 头共享 1 组 KV）

@@ -24,10 +24,10 @@
 | 09 | 阶段三：Decoder | Causal Mask 与 Decoder 核心机制 | [08_combined_mask.py](./examples/08_combined_mask.py) | [09_causal_mask.md](./notes/09_causal_mask.md) | Teacher Forcing 右移与曝光偏差、Prefill/Decode 与 KV Cache、因果+Padding 组合掩码 | ✅ 已完成 |
 | 10 | 阶段三：Decoder | Multi-Head Cross-Attention（多头交叉注意力） | [09_crossattention.py](./examples/09_crossattention.py) | [10_cross_attention.md](./notes/10_cross_attention.md) | `Q` 来自 Decoder / `K,V` 来自 Encoder、`S_tgt × S_src` 长方形对齐、三种注意力通吃复用 | ✅ 已完成 |
 | 11 | 阶段三：Decoder | Transformer Decoder（完整解码器组装） | [decoder.py](./src/transformer_course/decoder.py) | [11_decoder.md](./notes/11_decoder.md) | 3 子层 `DecoderLayer`、6 层堆叠共享 `enc_output`、整行全遮蔽 `NaN` 工程保护 | ✅ 已完成 |
-| 12 | 阶段三：输出与推理 | Linear + Softmax 输出层与权重绑定 | *待上传* | [12_output_layer.md](./notes/12_output_layer.md) | 语义空间到词表空间投影、训练不加 Softmax 防溢出原理、双重/三重 Weight Tying | 📖 笔记已完成 |
-| 13 | 阶段三：输出与推理 | 解码策略与推理优化 | *待上传* | [13_decoding_and_inference.md](./notes/13_decoding_and_inference.md) | Greedy / Beam Search 长度惩罚、Top-p 核采样与 Temperature、KV Cache 显存公式与 GQA | 📖 笔记已完成 |
-| 14 | 阶段三：训练与总装 | Transformer 训练工程体系 | *待上传* | [14_training_engineering.md](./notes/14_training_engineering.md) | `ignore_index`、Label Smoothing、AdamW、Warmup+Cosine、AMP + `unscale_` + 梯度裁剪与检查点 | 📖 笔记已完成 |
-| 15 | 阶段三：训练与总装 | 完整 Transformer 模型总装与参数精算 | *待上传* | [15_full_transformer.md](./notes/15_full_transformer.md) | `encode/decode/forward` 总装、Xavier 初始化防坑、全链路维度追踪与 ~60.5M 参数精算 | 📖 笔记已完成 |
+| 12 | 阶段三：输出与推理 | Linear + Softmax 输出层与权重绑定 | [transformer.py](./src/transformer_course/transformer.py) | [12_output_layer.md](./notes/12_output_layer.md) | 语义空间到词表空间投影、训练不加 Softmax 防溢出原理、双重/三重 Weight Tying | ✅ 已完成 |
+| 13 | 阶段三：输出与推理 | 解码策略与推理优化 | [10_decoding_strategies.py](./examples/10_decoding_strategies.py) | [13_decoding_and_inference.md](./notes/13_decoding_and_inference.md) | Greedy / Beam Search 长度惩罚、Top-p 核采样与 Temperature、KV Cache 显存公式与 GQA | ✅ 已完成 |
+| 14 | 阶段三：训练与总装 | Transformer 训练工程体系 | [11_train_transformer.py](./examples/11_train_transformer.py) | [14_training_engineering.md](./notes/14_training_engineering.md) | `ignore_index`、Label Smoothing、AdamW、Warmup+Cosine、梯度裁剪与序列翻转收敛闭环 | ✅ 已完成 |
+| 15 | 阶段三：训练与总装 | 完整 Transformer 模型总装与参数精算 | [transformer.py](./src/transformer_course/transformer.py) | [15_full_transformer.md](./notes/15_full_transformer.md) | `encode/decode/forward` 总装、Xavier 初始化防坑、全链路维度追踪与参数实测 | ✅ 已完成 |
 
 ---
 
@@ -71,7 +71,8 @@ Transformer入门实践和底层原理/
 │   └── transformer_course/          # 模块化核心结构实现
 │       ├── __init__.py
 │       ├── encoder.py               # EncoderLayer 与完整 TransformerEncoder
-│       └── decoder.py               # DecoderLayer 与完整 TransformerDecoder
+│       ├── decoder.py               # DecoderLayer 与完整 TransformerDecoder
+│       └── transformer.py           # TransformerOutputLayer 与完整 Transformer 模型
 ├── examples/                        # 按学习顺序可独立运行的单组件最小示例
 │   ├── 01_embedding.py
 │   ├── 02_positional_encoding.py
@@ -81,7 +82,9 @@ Transformer入门实践和底层原理/
 │   ├── 06_add_Norm.py
 │   ├── 07_FFN.py
 │   ├── 08_combined_mask.py
-│   └── 09_crossattention.py
+│   ├── 09_crossattention.py
+│   ├── 10_decoding_strategies.py    # Greedy / Beam Search / Top-p 与 GQA 实现
+│   └── 11_train_transformer.py      # 第 8 章全套训练工程与序列翻转闭环实战
 ├── notes/                           # 与整个知识体系一一对应的深度学习笔记与 Q&A
 │   ├── assets/                      # 笔记配图与可视化图表目录
 │   ├── 00_overview.md               # 导论：为什么需要 Transformer 与架构全景
@@ -121,9 +124,12 @@ uv sync
 .venv/bin/python examples/04_multi_head_attention.py
 .venv/bin/python examples/09_crossattention.py
 
-# 3. 运行完整 6 层 Encoder 与 6 层 Decoder 端到端维度与参数验证
+# 3. 运行完整 Encoder、Decoder、Transformer 与解码/训练闭环
 .venv/bin/python src/transformer_course/encoder.py
 .venv/bin/python src/transformer_course/decoder.py
+.venv/bin/python src/transformer_course/transformer.py
+.venv/bin/python examples/10_decoding_strategies.py
+.venv/bin/python examples/11_train_transformer.py
 ```
 
 ---

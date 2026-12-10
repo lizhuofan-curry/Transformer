@@ -1,6 +1,6 @@
 # 15. 完整 Transformer Encoder-Decoder 模型总装与参数精算学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：待上传 | **上一篇**：[14. Transformer 训练工程体系](./14_training_engineering.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[src/transformer_course/transformer.py](../src/transformer_course/transformer.py) | **上一篇**：[14. Transformer 训练工程体系](./14_training_engineering.md)
 
 ---
 
@@ -175,4 +175,4 @@ Linear (512 -> 32000, 共享权重): (2, 8, 32000)        ← 原始未归一化
 | Greedy / Beam Search | **Temperature + Top-p (Nucleus) 核采样** + **KV Cache** | [13](./13_decoding_and_inference.md) |
 | Noam LR + FP32 训练 | **AdamW + Warmup & Cosine Decay + BF16/FP8 混合精度** | [14](./14_training_engineering.md) |
 
-底层原理一旦扎稳根基，后续无论是进入**大模型预训练（Pre-training）**还是**后训练对齐（SFT / DPO / RL）**，你都能一眼看穿表象直抵本质！
+底层原理一旦扎稳根基，后续无论是进入 **大模型预训练（Pre-training）** 还是 **后训练对齐（SFT / DPO / RL）**，你都能一眼看穿表象直抵本质！

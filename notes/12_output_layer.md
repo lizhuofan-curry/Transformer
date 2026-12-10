@@ -1,6 +1,6 @@
 # 12. Linear + Softmax 输出层与权重绑定（Weight Tying）学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：待上传 | **上一篇**：[11. Transformer Decoder](./11_decoder.md) | **下一篇**：[13. 解码策略与推理优化](./13_decoding_and_inference.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[src/transformer_course/transformer.py](../src/transformer_course/transformer.py) | **上一篇**：[11. Transformer Decoder](./11_decoder.md) | **下一篇**：[13. 解码策略与推理优化](./13_decoding_and_inference.md)
 
 ---
 

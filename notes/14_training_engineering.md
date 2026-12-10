@@ -1,6 +1,6 @@
 # 14. Transformer 训练工程体系学习笔记
 
-> **返回导航**：[README.md](../README.md) | **配套代码**：待上传 | **上一篇**：[13. 解码策略与推理优化](./13_decoding_and_inference.md) | **下一篇**：[15. 完整 Transformer 模型组装](./15_full_transformer.md)
+> **返回导航**：[README.md](../README.md) | **配套代码**：[examples/11_train_transformer.py](../examples/11_train_transformer.py) | **上一篇**：[13. 解码策略与推理优化](./13_decoding_and_inference.md) | **下一篇**：[15. 完整 Transformer 模型组装](./15_full_transformer.md)
 
 ---
 
@@ -168,7 +168,19 @@ attn_out = checkpoint(layer, x, mask, use_reentrant=False)
 
 ---
 
-## 5. 总结与延伸思考
+## 5. 实战闭环：变长序列翻转训练（[examples/11_train_transformer.py](../examples/11_train_transformer.py)）
+
+理论零件齐备后，我们在 [examples/11_train_transformer.py](../examples/11_train_transformer.py) 中用自己手写的 `Transformer`（`d_model=64, num_heads=4, 2 层`，`VOCAB_SIZE=50`）跑通了一个 **变长序列翻转** 端到端训练闭环（输入 `[11, 22, 33, 44, 19]` → 模型需学会倒序输出 `[1, 19, 44, 33, 22, 11, 2]` 并自动吐出 `<EOS>` 终止）：
+
+- **训练前**：未训练的随机权重陷入复读死循环（`[1, 3, 3, 3, ...]`）。
+- **400 步 vs 2000 步调参观察**：
+  - 训练 `400` 步（`peak_lr=1e-3`）时 Loss 仅降至 `2.21`，模型已学会抓末尾词翻到最前并吐出 `<EOS>`，但中间位置仍有漏词；
+  - 将 `total_steps` 提升至 `2000`、`warmup_steps=150`、`peak_lr=2e-3` 后，学习率沿 `LinearLR` 升温至 `0.002000` 再经 `CosineAnnealingLR` 平滑退火至 `0.000010`，Loss 从 `4.4767` 一路稳步收敛至 `0.79 ~ 0.80`（贴近 `label_smoothing=0.1` 的理论下限），3 条全新测试序列全部 **100% 精准翻转并主动终止**。
+- **延伸对照**：关于动量、自适应学习率（Adam）与学习率调度背后的动力学直觉，可结合新版《动手学深度学习》（`https://zh.d2l.ai/`）第 12 章《优化算法》对照加深理解。
+
+---
+
+## 6. 总结与延伸思考
 
 - **本节核心**：掌握了让 Transformer 从随机初始化稳定收敛的完整工程闭环——`CrossEntropyLoss(ignore_index, label_smoothing=0.1)` 定目标、`AdamW + Warmup/Cosine` 控优化、`AMP + unscale_ + clip_grad_norm_ + Checkpointing` 提效率保稳定。
 - **收官预告**：所有底层零件、解码器、输出头、推理策略与训练配方现已全部就位！最后一章（第 15 章），我们将把 `TransformerEncoder`、`TransformerDecoder` 与 `TransformerOutputLayer` 总装成完整的端到端 **Transformer**，并算清整台机器的每一笔维度流转与参数账本！
