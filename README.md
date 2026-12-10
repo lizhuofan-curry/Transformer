@@ -139,6 +139,9 @@ uv sync
 
 ## 六、系列路线规划
 
-1. **阶段一（本仓库）**：Transformer 底层原理、核心组件手写实践与经典论文精读
-2. **阶段二（后续独立仓库）**：LLM 预训练（Pre-training 数据管线、分布式训练与长文本扩展）
-3. **阶段三（后续独立仓库）**：LLM 后训练与对齐（SFT / DPO / RLHF / GRPO）
+> 个人主页与全系列仓库导航：[lizhuofan-curry](https://github.com/lizhuofan-curry)
+
+1. **阶段一（本仓库，✅ 已收官）**：Transformer 底层原理、核心组件手写实践与经典论文精读
+2. **阶段二（[LLM-Pretrain-And-Infra](https://github.com/lizhuofan-curry/LLM-Pretrain-And-Infra)，🔄 进行中）**：现代大模型架构（GQA / MLA / RoPE / MoE / SSM）、反向传播与显存机制、BPE 分词器与从零预训练实战
+3. **阶段三（后续独立仓库，📝 规划中）**：LLM 后训练优化与推理部署（SFT / LoRA / DPO / GRPO / vLLM），以及垂直领域与多模态端到端项目（`ShanYang-Doctor`、`QShop-VL`）
+4. **阶段四（后续独立仓库，📝 规划中）**：AI Agent 全栈开发（FastAPI + RAG + LangGraph + MCP & Agent Skills）
