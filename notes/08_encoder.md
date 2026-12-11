@@ -101,7 +101,7 @@ final_norm (LayerNorm)
 | 步骤 | 模块 / 操作 | 维度变化 | 核心细节 |
 | :--- | :--- | :--- | :--- |
 | **1. 生成掩码** | `(input_ids != self.pad_token_id).unsqueeze(1).unsqueeze(2).float()` | `(4, 32)` → `(4, 1, 1, 32)` | 标记有效 Token（`1.0`）与填充位（`0.0`） |
-| **2. 词嵌入与缩放** | `self.token_embedding(input_ids) * (self.d_model ** 0.5)` | `(4, 32)` → `(4, 32, 512)` | 设置 `padding_idx` 冻结填充位嵌入；乘以 $ \sqrt{d_{model}} $ 对齐位置编码量级 |
+| **2. 词嵌入与缩放** | `self.token_embedding(input_ids) * (self.d_model ** 0.5)` | `(4, 32)` → `(4, 32, 512)` | 设置 `padding_idx` 冻结填充位嵌入；乘以 $\sqrt{d_{model}}$ 对齐位置编码量级 |
 | **3. 位置编码** | `self.positional_encoding(x)` | `(4, 32, 512)` + `(1, 32, 512)` → `(4, 32, 512)` | 广播相加 `pe[:, :L, :]` 后执行 Dropout |
 | **4. 6 层堆叠** | `for layer in self.layers: x = layer(x, mask)` | `(4, 32, 512)` → `(4, 32, 512)` | 通过 `nn.ModuleList` 依次经过 6 个独立 `EncoderLayer` |
 | **5. 最终归一化** | `self.final_norm(x)` | `(4, 32, 512)` → `(4, 32, 512)` | 稳定最终输出的上下文特征分布 |
@@ -130,7 +130,7 @@ final_norm (LayerNorm)
 
 > [!TIP]
 > **底层数学机制（Inverted Dropout 倒置缩放）**：
-> - **训练阶段（`model.train()`）**：随机将比例为 $p$ 的元素置为 `0`，同时把**保留下来的元素自动放大 $\frac{1}{1-p}$ 倍**（例如 $p=0.1$ 时乘以 $\frac{1}{0.9} \approx 1.111$），确保输出张量的数学期望总和不变；
+> - **训练阶段（`model.train()`）**：随机将比例为 `p` 的元素置为 `0`，同时把**保留下来的元素自动放大 $\frac{1}{1-p}$ 倍**（例如 $p=0.1$ 时乘以 $\frac{1}{0.9} \approx 1.111$），确保输出张量的数学期望总和不变；
 > - **推理阶段（`model.eval()`）**：彻底关闭随机丢弃，也不再做缩放，原样直通输出。
 > - **防坑提醒**：`nn.Dropout(...)` 是模块层，`model.eval()` 时会自动关闭；但 `F.dropout(...)` 是**无状态纯函数**，必须显式传入 `training=self.training`，否则推理时注意力权重仍会被随机抹零！
 

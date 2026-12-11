@@ -69,7 +69,7 @@ class Transformer(nn.Module):
 ```
 
 - **训练阶段**：直接调一次 `logits = model(src, tgt_input)`，整句话一步到位并行算完；
-- **自回归推理阶段**：源句子在整个翻译过程中固定不变！拆出独立的 `enc_output = model.encode(src)` 后，**Encoder 在循环外只需跑 1 次**，随后的 `for` 循环里只反复调用 `model.decode(tgt, enc_output, src_mask=src_mask)` 即可，省去 $T-1$ 次重复编码开销！
+- **自回归推理阶段**：源句子在整个翻译过程中固定不变！拆出独立的 `enc_output = model.encode(src)` 后，**Encoder 在循环外只需跑 1 次**，随后的 `for` 循环里只反复调用 `model.decode(tgt, enc_output, src_mask=src_mask)` 即可，省去 `T-1` 次重复编码开销！
 
 ---
 
@@ -136,10 +136,15 @@ Linear (512 -> 32000, 共享权重): (2, 8, 32000)        ← 原始未归一化
 
 ### 5.1 单层核心积木参数公式
 1. **一个多头注意力子层（`W_q, W_k, W_v, W_o` 四个 `512 × 512` 矩阵）**：
+
    $$4 \times d_{\text{model}}^2 = 4 \times 512^2 = 1,048,576 \approx \mathbf{1.05\text{M}}$$
+
    （含偏置精确值：$4 \times (512 \times 512 + 512) = 1,050,624$）
+
 2. **一个 FFN 前馈子层（升维 `512 × 2048` + 降维 `2048 × 512`）**：
+
    $$2 \times d_{\text{model}} \times d_{ff} = 2 \times 512 \times 2048 = 2,097,152 \approx \mathbf{2.10\text{M}}$$
+
    （含偏置精确值：$512 \times 2048 + 2048 + 2048 \times 512 + 512 = 2,099,712$）
 
 > [!TIP]

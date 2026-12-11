@@ -46,7 +46,7 @@ Ashish Vaswani et al. | [arXiv 1706.03762](https://arxiv.org/pdf/1706.03762) | [
 在 Transformer 出现之前，主流序列转导（Sequence Transduction）模型面临两个结构性死结：
 
 1. **RNN / LSTM 无法跨时间步并行**：隐藏状态 $h_t$ 严格依赖前一时刻的 $h_{t-1}$ ，必须按 $t = 1, 2, \dots, n$ 串行计算。序列越长，GPU 的海量并行算力越闲置，显存和训练时间被严重拖慢；同时长程记忆在逐步递推中极易发生衰减或梯度消失。
-2. **CNN 感受野受限**：虽然卷积可以并行计算，但单层卷积只能覆盖卷积核大小 $k$ 的局部窗口。想让相距 $n$ 的首尾两个词建立联系，需要堆叠 $O(\log_k n)$ 层（空洞卷积）甚至 $O(n / k)$ 层（普通卷积）。
+2. **CNN 感受野受限**：虽然卷积可以并行计算，但单层卷积只能覆盖卷积核大小 `k` 的局部窗口。想让相距 `n` 的首尾两个词建立联系，需要堆叠 $O(\log_k n)$ 层（空洞卷积）甚至 $O(n / k)$ 层（普通卷积）。
 
 为此，作者在论文第 4 节专门用 **Table 1** 从三个维度正面对比了 Self-Attention、Recurrent（RNN）和 Convolutional（CNN）三种层类型：
 
@@ -58,25 +58,25 @@ Ashish Vaswani et al. | [arXiv 1706.03762](https://arxiv.org/pdf/1706.03762) | [
 
 #### Q1：自注意力每层的计算复杂度 $O(n^2 \cdot d)$ 是怎么算出来的？
 
-假设输入序列长度为 $n$ ，每个词元的表示维度为 $d$ （即矩阵形状为 `[n, d]`）：
+假设输入序列长度为 `n` ，每个词元的表示维度为 `d` （即矩阵形状为 `[n, d]`）：
 
 1. 计算注意力打分矩阵 $Q K^T$ ：形状为 `[n, d] × [d, n] -> [n, n]` ，共执行 $n \times n \times d = n^2 d$ 次乘加运算，复杂度为 $O(n^2 \cdot d)$ 。
 2. 对打分矩阵按行做 `Softmax` ：共 $n \times n$ 个元素，复杂度为 $O(n^2)$ （低阶项忽略）。
-3. 注意力权重矩阵乘以 $V$ ：形状为 `[n, n] × [n, d] -> [n, d]` ，同样需要 $n^2 d$ 次乘加，复杂度为 $O(n^2 \cdot d)$ 。
+3. 注意力权重矩阵乘以 `V` ：形状为 `[n, n] × [n, d] -> [n, d]` ，同样需要 $n^2 d$ 次乘加，复杂度为 $O(n^2 \cdot d)$ 。
 
-因此自注意力每层总复杂度为 $O(n^2 \cdot d)$ 。对比 RNN 每步矩阵乘法 $[d, d] \times [d, 1]$ 重复 $n$ 步得到的 $O(n \cdot d^2)$ ：在常规句子长度（例如 $n < 512$ 而 $d = 512$ 或更大）时，Self-Attention 不仅能并行，总计算量也比 RNN 更小；**但它把复杂度从与 $n$ 线性变成与 $n$ 平方相关**——这也正是后续 *FlashAttention* 和长上下文优化要重点攻克的瓶颈。
+因此自注意力每层总复杂度为 $O(n^2 \cdot d)$ 。对比 RNN 每步矩阵乘法 $[d, d] \times [d, 1]$ 重复 `n` 步得到的 $O(n \cdot d^2)$ ：在常规句子长度（例如 $n < 512$ 而 $d = 512$ 或更大）时，Self-Attention 不仅能并行，总计算量也比 RNN 更小；**但它把复杂度从与 `n` 线性变成与 `n` 平方相关**——这也正是后续 *FlashAttention* 和长上下文优化要重点攻克的瓶颈。
 
 #### Q2：什么是顺序操作次数（Sequential Operations）？
 
 它衡量 **“必须等上一步算完才能算下一步”的串行步骤数**，直接决定了模型能否吃满 GPU 并行度：
-- **RNN**：第 $t$ 步必须等第 $t-1$ 步输出 $h_{t-1}$ ，因此需要 $O(n)$ 次串行操作。
+- **RNN**：第 `t` 步必须等第 `t-1` 步输出 $h_{t-1}$ ，因此需要 $O(n)$ 次串行操作。
 - **Self-Attention**：所有位置之间的相关性 $QK^T$ 可以通过一次大型矩阵乘法同时算出，顺序操作次数仅为 $O(1)$ 。
 
 #### Q3：什么是最大路径长度（Maximum Path Length）？为什么它越短越好？
 
-它表示序列中任意两个位置（比如第 1 个词和第 $n$ 个词）之间在前向传播与反向传播时信号需要经过的边数：
+它表示序列中任意两个位置（比如第 1 个词和第 `n` 个词）之间在前向传播与反向传播时信号需要经过的边数：
 - 路径越短，远距离依赖关系越容易被梯度信号直接捕捉，不易发生信息稀释。
-- RNN 中第 1 个词传到第 $n$ 个词要走 $n$ 步（ $O(n)$ ）；CNN 靠树状叠加走 $O(\log_k n)$ 步；而 Self-Attention 中任意两个词之间**直连互通**，路径长度恒为 $O(1)$ 。
+- RNN 中第 1 个词传到第 `n` 个词要走 `n` 步（ $O(n)$ ）；CNN 靠树状叠加走 $O(\log_k n)$ 步；而 Self-Attention 中任意两个词之间**直连互通**，路径长度恒为 $O(1)$ 。
 
 ---
 
@@ -95,7 +95,7 @@ Ashish Vaswani et al. | [arXiv 1706.03762](https://arxiv.org/pdf/1706.03762) | [
    - 每层包含 2 个子层：**Multi-Head Self-Attention** + **Position-wise Feed-Forward Network**。
    - 每个子层外侧都包了一层 **残差连接 + 层归一化（Add & Norm）**，即 $\text{LayerNorm}(x + \text{Sublayer}(x))$ 。
 3. **Decoder（右半部分，堆叠 $N = 6$ 层）**：
-   - 目标输入在训练时右移一位（`Outputs (shifted right)`，即首位拼接 `<BOS>`），以便用前 $t-1$ 个真值词预测第 $t$ 个词。
+   - 目标输入在训练时右移一位（`Outputs (shifted right)`，即首位拼接 `<BOS>`），以便用前 `t-1` 个真值词预测第 `t` 个词。
    - 每层包含 3 个子层：
      1. **Masked Multi-Head Self-Attention**：通过下三角因果掩码屏蔽未来词元，防止信息泄露；
      2. **Cross Multi-Head Attention**：`Q` 来自 Decoder 上一层，`K` 和 `V` 来自 Encoder 最终输出，实现源语言与目标语言的对齐融合；
@@ -123,7 +123,7 @@ $$
 $$
 
 - **为什么一定要除以 $\sqrt{d_k}$ ？**
-  论文脚注 4 给出了极其简洁的统计学证明：假设 $q$ 和 $k$ 的各个分量相互独立，且均值为 `0`、方差为 `1` ，那么它们的点积 $q \cdot k = \sum_{i=1}^{d_k} q_i k_i$ 均值为 `0` ，**方差为 $d_k$** 。当 $d_k$ 较大时，点积数值会剧烈波动并出现极大绝对值，把 `Softmax` 推入斜率几乎为 `0` 的饱和区，导致梯度消失。除以 $\sqrt{d_k}$ 后，点积方差被拉回 `1` ，梯度得以稳定传播。
+  论文脚注 4 给出了极其简洁的统计学证明：假设 `q` 和 `k` 的各个分量相互独立，且均值为 `0`、方差为 `1` ，那么它们的点积 $q \cdot k = \sum_{i=1}^{d_k} q_i k_i$ 均值为 `0` ，**方差为 $d_k$** 。当 $d_k$ 较大时，点积数值会剧烈波动并出现极大绝对值，把 `Softmax` 推入斜率几乎为 `0` 的饱和区，导致梯度消失。除以 $\sqrt{d_k}$ 后，点积方差被拉回 `1` ，梯度得以稳定传播。
 - **Mask 机制的工程实现**：
   在 `Softmax` 之前，把需要屏蔽的位置（Padding 填充位或 Decoder 未来位置）的打分置为极大负数（如 `-1e9` 或 `-inf` ），经过 $e^x$ 后对应概率严格趋近于 `0` 。
 
@@ -131,7 +131,7 @@ $$
 
 ### 3.2 Multi-Head Attention（多头注意力）
 
-与其只做一次 $d_{\text{model}} = 512$ 维的注意力，论文将 $Q, K, V$ 分别用 $h = 8$ 组不同的线性投影映射到 $d_k = d_v = d_{\text{model}} / h = 64$ 维子空间，并行计算 8 次注意力后再拼接并经过 $W^O$ 融合：
+与其只做一次 $d_{\text{model}} = 512$ 维的注意力，论文将 `Q, K, V` 分别用 $h = 8$ 组不同的线性投影映射到 $d_k = d_v = d_{\text{model}} / h = 64$ 维子空间，并行计算 8 次注意力后再拼接并经过 $W^O$ 融合：
 
 $$
 \text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)W^O, \quad \text{where } \text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)
@@ -139,7 +139,7 @@ $$
 
 - **核心收益**：单个头只能被一组 Softmax 权重主导；多头让模型可以在不同子空间里同时关注多种关系（如：有的头关注主谓语法搭配，有的头关注代词指代，有的头关注局部词序）。而且由于每个头的维度降为 $d_{\text{model}} / h$ ，**总计算量与单头全维度基本持平**。
 
-> **本仓库源码对照**：[examples/04_multi_head_attention.py](../examples/04_multi_head_attention.py) 中的 `MultiHeadAttention` 类（利用 `view + transpose(1, 2)` 一次矩阵乘法并行算出全部 $h$ 个头），详见 [04_multi_head_attention.md](../notes/04_multi_head_attention.md) 。
+> **本仓库源码对照**：[examples/04_multi_head_attention.py](../examples/04_multi_head_attention.py) 中的 `MultiHeadAttention` 类（利用 `view + transpose(1, 2)` 一次矩阵乘法并行算出全部 `h` 个头），详见 [04_multi_head_attention.md](../notes/04_multi_head_attention.md) 。
 
 ### 3.3 Position-wise FFN 与 Add & Norm
 
@@ -218,9 +218,9 @@ Table 3 在英德验证集（`newstest2013`）上系统性地回答了“超参�
 
 | 组别 | 变量调整 | 核心实验结论 |
 | :---: | :--- | :--- |
-| **(A)** | 保持 $h \cdot d_k = 512$ 不变，改变头数 $h$ （1, 4, 16, 32） | 单头（$h=1$）比最佳配置低 `0.9` BLEU；头太多（$h=32$，$d_k=16$）也会掉点，说明 $h=8$ 或 $16$ 是表达力与子空间粒度的最佳平衡 |
+| **(A)** | 保持 $h \cdot d_k = 512$ 不变，改变头数 `h` （1, 4, 16, 32） | 单头（$h=1$）比最佳配置低 `0.9` BLEU；头太多（$h=32$，$d_k=16$）也会掉点，说明 $h=8$ 或 `16` 是表达力与子空间粒度的最佳平衡 |
 | **(B)** | 仅减小键维度 $d_k$ （16, 32） | $d_k$ 变小会显著损伤质量（BLEU 从 `25.8` 降至 `25.1`），说明简单的点积相似度需要足够维度才能精准衡量语义匹配 |
-| **(C)** | 增大层数 $N$ 、模型宽度 $d_{\text{model}}$ 、FFN 维度 $d_{\text{ff}}$ | **模型越大越强**，缩放规律（Scaling）初现端倪：`big` 版（$N=6, d_{\text{model}}=1024, d_{\text{ff}}=4096$）PPL 降至 `4.33`，BLEU 升至 `26.4` |
+| **(C)** | 增大层数 `N` 、模型宽度 $d_{\text{model}}$ 、FFN 维度 $d_{\text{ff}}$ | **模型越大越强**，缩放规律（Scaling）初现端倪：`big` 版（$N=6, d_{\text{model}}=1024, d_{\text{ff}}=4096$）PPL 降至 `4.33`，BLEU 升至 `26.4` |
 | **(D)** | 调整 Dropout 与 Label Smoothing | 去掉 Dropout（`0.0`）PPL 恶化到 `5.77` ，证明残差 Dropout 对防过拟合极其重要；$\epsilon_{ls} = 0.0$ 时 PPL 最低（`4.67`）但 BLEU 不如 `0.1` |
 | **(E)** | 用可学习位置嵌入替换正余弦位置编码 | 两者在定长验证集上表现几乎完全一致（PPL 同为 `4.92`），作者因正余弦具备长文本外推潜力而选择保留正余弦 |
 

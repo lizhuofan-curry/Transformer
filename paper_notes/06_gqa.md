@@ -30,7 +30,7 @@ Joshua Ainslie, James Lee-Thorp, Michiel de Jong, Yury Zemlyanskiy, Federico Leb
 
 ## TL;DR（一句话精华）
 
-在自回归解码阶段，标准 **MHA（多头注意力）** 需要从显存中反复搬运海量 KV Cache，导致推理速度严重卡在显存带宽上；而 **MQA（多查询注意力）** 让所有头共享同一份 KV，虽然极快但质量明显掉点。本文提出 **GQA（Grouped-Query Attention，分组查询注意力）** 作为两者的黄金折中——把 Query 头分成 $G$ 组，每组共享一份 K/V，并证明只需对现有 MHA 模型的 KV 投影矩阵做 **Mean Pooling（均值池化）** 并以 **5%** 预训练步数微调（Uptraining），就能以接近 MQA 的推理速度获得几乎打平 MHA 的模型质量。
+在自回归解码阶段，标准 **MHA（多头注意力）** 需要从显存中反复搬运海量 KV Cache，导致推理速度严重卡在显存带宽上；而 **MQA（多查询注意力）** 让所有头共享同一份 KV，虽然极快但质量明显掉点。本文提出 **GQA（Grouped-Query Attention，分组查询注意力）** 作为两者的黄金折中——把 Query 头分成 `G` 组，每组共享一份 K/V，并证明只需对现有 MHA 模型的 KV 投影矩阵做 **Mean Pooling（均值池化）** 并以 **5%** 预训练步数微调（Uptraining），就能以接近 MQA 的推理速度获得几乎打平 MHA 的模型质量。
 
 ---
 
@@ -55,13 +55,13 @@ Joshua Ainslie, James Lee-Thorp, Michiel de Jong, Yury Zemlyanskiy, Federico Leb
   <img src="./assets/06_gqa/fig2_mha_gqa_mqa.png" alt="Figure 2: Overview of MHA, GQA, and MQA" width="88%" />
 </div>
 
-如论文 Figure 2 所示，设模型总共有 $H$ 个 Query 头（例如 `H = 32` 或图中的 `H = 8`）：
+如论文 Figure 2 所示，设模型总共有 `H` 个 Query 头（例如 `H = 32` 或图中的 `H = 8`）：
 
 | 架构类型 | Query 头数 | K / V 头数 | 压缩机制与直觉 | KV Cache 显存比例（以 `H=32, G=8` 为例） |
 | :--- | :---: | :---: | :--- | :---: |
-| **MHA (Multi-Head)** | $H$ | $H$ | 1 对 1 专属服务，表达力最强 | `100%` |
-| **GQA-$G$ (Grouped-Query)** | $H$ | $G$ | 将 $H$ 个 Q 分成 $G$ 组，每组 $H/G$ 个 Q 共享 1 套 K/V | **`8/32 = 25%`（砍掉 75%）** |
-| **MQA (Multi-Query)** | $H$ | `1` | 所有 $H$ 个 Q 全部挤在 1 套 K/V 上，等价于 `GQA-1` | `1/32 = 3.125%` |
+| **MHA (Multi-Head)** | `H` | `H` | 1 对 1 专属服务，表达力最强 | `100%` |
+| **GQA-`G` (Grouped-Query)** | `H` | `G` | 将 `H` 个 Q 分成 `G` 组，每组 `H/G` 个 Q 共享 1 套 K/V | **`8/32 = 25%`（砍掉 75%）** |
+| **MQA (Multi-Query)** | `H` | `1` | 所有 `H` 个 Q 全部挤在 1 套 K/V 上，等价于 `GQA-1` | `1/32 = 3.125%` |
 
 ---
 
@@ -73,9 +73,9 @@ Joshua Ainslie, James Lee-Thorp, Michiel de Jong, Yury Zemlyanskiy, Federico Leb
   <img src="./assets/06_gqa/fig1_uptraining_mean_pool.png" alt="Figure 1: Mean pooling conversion from MHA to MQA/GQA" width="60%" />
 </div>
 
-1. **权重合并（Mean Pooling）**：将同一组内原本独立的 $H/G$ 个投影矩阵 $W_K^{(i)}$（以及 $W_V^{(i)}$ ）直接**求算术平均值**，合并成一个共享矩阵 $W_K^{\text{new}}$ ：
+1. **权重合并（Mean Pooling）**：将同一组内原本独立的 `H/G` 个投影矩阵 $W_K^{(i)}$ （以及 $W_V^{(i)}$ ）直接**求算术平均值**，合并成一个共享矩阵 $W_K^{\text{new}}$ ：
    - 论文在 Figure 4 中对比了 **Mean（求平均）**、**First（只留第一个头）** 和 **Random（随机重新初始化）** 三种策略，结果 **Mean Pooling 保留了最完整的多头特征，精度损失最小**。
-   - **合并后是否还分散回旧权重？** 不再分散！旧的 $H$ 套参数直接丢弃，模型结构永久改为只有 $G$ 套 KV 权重；后续反向传播时，同组内多个 Q 头传回来的梯度会汇总到一起，共同更新这 1 套共享权重。
+   - **合并后是否还分散回旧权重？** 不再分散！旧的 `H` 套参数直接丢弃，模型结构永久改为只有 `G` 套 KV 权重；后续反向传播时，同组内多个 Q 头传回来的梯度会汇总到一起，共同更新这 1 套共享权重。
 2. **轻量微调（`5%` 步数继续预训练）**：
    - 刚做完均值池化时，Embedding、FFN 知识库、LayerNorm 和所有 Q 矩阵都还保留着原模型 `95%+` 的知识，只是 Q 与新合并的 KV 之间配合略微生疏。
    - 因此无需从头重训，只需拿原预训练数据的 **5%** 继续顺着训练几步，模型就能迅速恢复精度。
@@ -110,7 +110,7 @@ V_expanded = V.repeat_interleave(self.num_groups, dim=1)  # -> [B, num_q_heads, 
 
 - **主实验结论（Table 1 & Figure 3）**：在 T5-XXL（仅用 `5%` 算力 Uptraining）上，原版 `MHA-XXL` 平均分 `47.2`、单样本耗时 `1.51 s`；`MQA-XXL` 耗时骤降至 `0.24 s`，但平均分掉到 `46.6`；而 **`GQA-8-XXL` 耗时仅 `0.28 s`（提速超 5 倍），平均分达到 `47.1`，几乎与 `MHA-XXL` 完全持平！**
 - **Q：GQA 理论上限会超过 MHA 吗？把 Uptraining 比例从 `5%` 加到 `10%` 会反超吗？**
-  - **不能（理论上限 `≤ MHA`）**。因为 GQA 把原本 $H$ 套独立的 K/V 压缩成了 $G$ 套，KV 的参数量和自由度实质上减少了。
+  - **不能（理论上限 `≤ MHA`）**。因为 GQA 把原本 `H` 套独立的 K/V 压缩成了 `G` 套，KV 的参数量和自由度实质上减少了。
   - 如论文 **Figure 5** 所示：当微调比例 $\alpha$ 从 `0` 增加到 `0.05`（`5%`）时，GQA 性能迅速恢复并逼近 MHA 红线；继续加大到 `0.10`（`10%`）时，曲线已经趋于平缓（边际收益递减），最终只是**贴近或打平 MHA**。GQA 真正的核心价值是在几乎不掉点的前提下，省下 75% 的 KV Cache 显存，从而在同等硬件预算下支持更大的 Batch Size 与更长的上下文窗口。
 
 ---

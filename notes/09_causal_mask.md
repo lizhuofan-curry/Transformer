@@ -137,7 +137,7 @@ target_label  = full[:, 1:]    # 去掉第一个词：[I, like, learning, <EOS>]
 而在完整的 Encoder-Decoder Transformer 中，一共有 **3 处** 形状同为 `(vocab_size, d_model)` 的巨大权重矩阵：
 1. **Encoder Input Embedding**：把源语言 Token ID 查表映射为 `d_model` 维向量。
 2. **Decoder Input Embedding**：把目标语言 Token ID 查表映射为 `d_model` 维向量。
-3. **输出端线性分类头 `lm_head`** (`nn.Linear(d_model, vocab_size, bias=False)`)：PyTorch 内部存储的权重矩阵形状恰好也是 `(vocab_size, d_model)`，前向计算时通过 $ x W^T $ 将 `d_model` 维向量投影回 `vocab_size` 维 logits。
+3. **输出端线性分类头 `lm_head`** (`nn.Linear(d_model, vocab_size, bias=False)`)：PyTorch 内部存储的权重矩阵形状恰好也是 `(vocab_size, d_model)`，前向计算时通过 $x W^T$ 将 `d_model` 维向量投影回 `vocab_size` 维 logits。
 
 如果词表大小 `vocab_size = 50000`、`d_model = 512`，仅一张表就有约 2560 万参数，3 张表就是 7680 万参数。原版论文（以及后续的 GPT-2、LLaMA 等诸多模型）指出：输入 Embedding 是 **从词 ID 到语义向量**，输出 `lm_head` 是 **从语义向量找最相似的词 ID**，两者在几何空间上互为逆过程，完全可以共享同一块权重内存。
 
@@ -184,14 +184,14 @@ $$
 
 | 视角 | 实现方式 | 可见位置取值 | 遮蔽位置取值 | 优势说明 |
 | :--- | :--- | :---: | :---: | :--- |
-| **数学公式视角** | **加法掩码 (`scores + M`)** | `0` | $-\infty$ | 加 `0` 不改变原始分数，加 $-\infty$ 后经 Softmax 变为 $ e^{-\infty} = 0 $ ，公式写起来最简洁 |
+| **数学公式视角** | **加法掩码 (`scores + M`)** | `0` | $-\infty$ | 加 `0` 不改变原始分数，加 $-\infty$ 后经 Softmax 变为 $e^{-\infty} = 0$，公式写起来最简洁 |
 | **PyTorch 工程视角** | **替换掩码 (`masked_fill`)** | `True` (或 `1`) | `False` (或 `0`) | 布尔掩码可以直接用按位与 `&` 优雅地合并多种掩码，进 Softmax 前再用 `scores.masked_fill(mask == 0, float('-inf'))` 替换 |
 
 ### 3.2 `i >= j` vs `i < j` 的 3×3 矩阵加法演示
 
 假设目标序列长度为 3（`I`, `like`, `learning`），行索引 `i` 表示当前正在做预测的 Query 词，列索引 `j` 表示被关注的 Key 词。
 
-**1. 原始缩放注意力分数矩阵** $ S = \frac{QK^T}{\sqrt{d_k}} $ （假设算出的数值如下）：
+**1. 原始缩放注意力分数矩阵** $S = \frac{QK^T}{\sqrt{d_k}}$（假设算出的数值如下）：
 
 $$
 S =
@@ -213,7 +213,7 @@ M =
 \end{bmatrix}
 $$
 
-**3. 矩阵相加** $ S + M $ ：
+**3. 矩阵相加** `S + M`：
 
 $$
 S + M =

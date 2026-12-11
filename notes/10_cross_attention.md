@@ -65,10 +65,12 @@ $$
 
 代入 `S_tgt = 5`、`S_src = 4` 以及单头维度 `d_k`：
 
-1. **计算相似度分数** $ Q K^T $ ：
+1. **计算相似度分数** $Q K^T$：
+
    $$
    (5 \times d_k) \times (d_k \times 4) \longrightarrow (5 \times 4)
    $$
+
 2. **Softmax 得到长方形注意力权重矩阵** `attn_weights`（形状 `5 × 4`，每一行之和为 `1`）：
 
 ```text
@@ -84,6 +86,7 @@ $$
 ```
 
 3. **对 `V` 加权求和** `attn_weights @ V`：
+
    $$
    (5 \times 4) \times (4 \times d_k) \longrightarrow (5 \times d_k)
    $$
