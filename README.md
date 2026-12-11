@@ -106,7 +106,8 @@ Transformer入门实践和底层原理/
 │   ├── 14_training_engineering.md   # Transformer 训练工程体系（Loss/AdamW/Warmup/AMP）
 │   └── 15_full_transformer.md       # 完整 Transformer 总装、全链路维度与参数精算
 ├── paper_notes/                     # 经典论文精读笔记
-│   ├── README.md
+│   ├── README.md                    # 论文精读索引与结构约定
+│   ├── assets/                      # 原论文高清架构图与实验表格截图
 │   └── 01_attention_is_all_you_need.md
 ├── pyproject.toml                   # 项目依赖配置（uv 管理）
 ├── uv.lock                          # 依赖版本锁定文件
