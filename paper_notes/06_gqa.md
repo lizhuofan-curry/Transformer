@@ -1,6 +1,6 @@
 <div align="center">
 
-[← 上一篇：RoFormer (RoPE)](./02_roformer_rope.md) | [论文精读索引](./README.md) | 下一篇：*FlashAttention / Nucleus Sampling*（计划中）
+[← 上一篇：RoFormer (RoPE)](./02_roformer_rope.md) | [论文精读索引](./README.md) | [下一篇：Nucleus Sampling →](./07_nucleus_sampling.md)
 
 </div>
 
