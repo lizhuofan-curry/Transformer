@@ -103,6 +103,17 @@ $$
 
 前向计算时丢掉了 `S` 和 `P`，只额外保存了长度仅为 $O(N)$ 的统计量 $(m, l)$ 。反向传播算梯度时，再分块把 `Q, K, V` 搬进 SRAM 现场重算 `S_ij, P_ij` ——虽然浮点计算量（FLOPs）略微增加，但因为彻底消除了海量的 HBM 读写，**反向传播反而更快，显存从 $O(N^2)$ 暴降至 $O(N)$**。
 
+### 2.4 为什么叫 IO-Aware？算子融合与跳过无效块
+
+1. **IO-Aware（盯着“少搬盘子”做优化）**：
+   “IO” 指的就是“从 HBM 货架搬数据到 SRAM 砧板”。以序列长度 `N = 8192`、单头维度 `d = 64`、单核心 SRAM 容量 `M = 50,000` 个半精度浮点数为例：
+   - **标准 Attention 搬运次数**：$\Theta(Nd + N^2) \approx 8192^2 \approx$ **6700 万次**；
+   - **FlashAttention 搬运次数**：$\Theta\left(\frac{N^2 d^2}{M}\right) \approx 6700\text{ 万} \times \frac{64^2}{50,000} \approx$ **550 万次**（直接砍到约 `1/12`！），且论文证明这已是精确注意力的理论最优下界。
+2. **算子融合（Kernel Fusion，一条龙做完）**：
+   以前 PyTorch 跑 Attention 要分 5 次启动工序：`Matmul → Mask → Dropout → Softmax → Matmul`，每次都要读写一次 HBM；FlashAttention 把这 5 步打包进同一个 CUDA 核函数，进一次 SRAM 一口气做完再输出，彻底免去中间 4 趟搬运，连 Dropout Mask 也不占 HBM 显存。
+3. **跳过无效块（Block-Sparse 与因果掩码加速）**：
+   在 Decoder 生成任务（Causal Mask）下，棋盘右上角全被 `-∞` 屏蔽。切块后遇到整块全被遮住的区域，FlashAttention 连搬都不搬直接跳过，**白省一半算力与时间**；基于此扩展的 `Block-Sparse FlashAttention` 甚至在 `64K` 超长序列基准（`Path-256`）上拿到了 `63.1%` 的准确率。
+
 ---
 
 ## 三、实验结果解析（Figure 3 & Table 2）
@@ -117,6 +128,8 @@ $$
 
 - **端到端训练提速（Table 2）**：在 `8×A100` 上训练 GPT-2（Perplexity 完全一致，证明数学零误差）：`GPT-2 small` 相比 HuggingFace 从 `9.5 days` 缩至 **`2.7 days`（提速 `3.5x`）**，相比深度优化过的 Megatron-LM 仍提速 **`1.7x`**。
 - **长序列显存与速度优势（Figure 3）**：在 `128 ~ 2048` 常见长度下比 PyTorch 注意力快 up to **`3x`**，并在长序列下实现高达 **`20x` 的注意力显存节省**，让标准精确注意力首次顺利扩展到 `16K ~ 64K` 超长上下文。
+- **为什么号称“线性复杂度”的近似注意力反而打不过 FlashAttention？**
+  观察 **Figure 3（左图）** 中的 **Crossover Points（交叉点）**：早期诸多近似注意力（如 Linformer、Performer）虽然理论复杂度降到 $O(N)$ ，但在 `128 ~ 2048` 的常规训练长度下，由于算子零碎、搬运开销大，**实际跑得比标准 Attention 还慢**且精度掉点；而 FlashAttention 零近似误差，从短序列 `128` 起就已经全面领先。
 
 ---
 
