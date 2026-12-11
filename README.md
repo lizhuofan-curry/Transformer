@@ -60,7 +60,7 @@
 | 03 | *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness* (2022) | GPU HBM / SRAM 分块在线 Softmax 与显存优化 | [03](./notes/03_self_attention.md) | 📝 计划中 |
 | 04 | *On Layer Normalization in the Transformer Architecture* (2020) & *RMSNorm* (2019) | Pre-Norm vs Post-Norm 梯度理论分析与均方根归一化简化 | [06](./notes/06_add_norm.md) | 📝 计划中 |
 | 05 | *GLU Variants Improve Transformer* (2020) | SwiGLU 门控线性单元与 `8/3 d_model` 参数对齐设计 | [07](./notes/07_ffn.md) | 📝 计划中 |
-| 06 | *GQA: Training Generalized Multi-Query Transformer Models* (2023) & *Nucleus Sampling* (2019) | MHA → GQA → MQA 显存吞吐权衡与 Top-p 核采样退化抑制 | [13](./notes/13_decoding_and_inference.md) | 📝 计划中 |
+| 06 | [*GQA* (2023)](./paper_notes/06_gqa.md) & *Nucleus Sampling* (2019) | MHA → GQA → MQA 显存吞吐权衡（GQA ✅ 已完成）与 Top-p 核采样退化抑制 | [13](./notes/13_decoding_and_inference.md) | 🔄 进行中 |
 
 ---
 
@@ -109,7 +109,8 @@ Transformer入门实践和底层原理/
 │   ├── README.md                    # 论文精读索引与结构约定
 │   ├── assets/                      # 原论文高清架构图与实验表格截图
 │   ├── 01_attention_is_all_you_need.md
-│   └── 02_roformer_rope.md
+│   ├── 02_roformer_rope.md
+│   └── 06_gqa.md
 ├── pyproject.toml                   # 项目依赖配置（uv 管理）
 ├── uv.lock                          # 依赖版本锁定文件
 └── README.md                        # 仓库总导航与学习路线表

@@ -13,7 +13,7 @@
 | 03 | *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness* (Dao et al., 2022) | 访存优化 | 为什么传统 Attention 在长序列下受限于显存带宽（HBM）？分块计算与 Online Softmax 如何省显存并提速 | [03 Self-Attention](../notes/03_self_attention.md) | 📝 计划中 |
 | 04 | *On Layer Normalization in the Transformer Architecture* (Xiong et al., 2020) & *RMSNorm* (Zhang & Sennrich, 2019) | 归一化 | 为什么现代 LLM 全用 Pre-RMSNorm 替代 Post-LayerNorm？梯度稳定性推导与去掉均值中心的提速收益 | [06 Add & Norm](../notes/06_add_norm.md)<br>[14 训练工程](../notes/14_training_engineering.md) | 📝 计划中 |
 | 05 | *GLU Variants Improve Transformer* (Shazeer, 2020) | 前馈网络 | 为什么 LLaMA/Qwen 把 ReLU FFN 换成 SwiGLU？门控线性单元与 $\frac{8}{3} d_{\text{model}}$ 参数对齐原理 | [07 Feed-Forward Network](../notes/07_ffn.md) | 📝 计划中 |
-| 06 | *GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints* (Ainslie et al., 2023) | 推理缓存 | 如何在不掉点的前提下把 KV Cache 显存砍掉 75%？MHA → GQA → MQA 架构权衡与转换策略 | [10_decoding_strategies.py](../examples/10_decoding_strategies.py)<br>[13 解码与推理优化](../notes/13_decoding_and_inference.md) | 📝 计划中 |
+| 06 | [*GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints* (Ainslie et al., 2023)](./06_gqa.md) | 推理缓存 | 如何在不掉点的前提下把 KV Cache 显存砍掉 75%？MHA → GQA → MQA 架构权衡与 5% Uptraining 转换策略 | [10_decoding_strategies.py](../examples/10_decoding_strategies.py)<br>[13 解码与推理优化](../notes/13_decoding_and_inference.md) | ✅ 已完成 |
 | 07 | *The Curious Case of Neural Text Degeneration* (Holtzman et al., 2019) | 解码策略 | 为什么 Greedy/Beam Search 在开放生成中会“车轱辘话”重复？Top-p 核采样如何兼顾连贯与多样性 | [10_decoding_strategies.py](../examples/10_decoding_strategies.py)<br>[13 解码与推理优化](../notes/13_decoding_and_inference.md) | 📝 计划中 |
 
 ---

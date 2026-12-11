@@ -1,6 +1,6 @@
 <div align="center">
 
-[← 上一篇：Attention Is All You Need](./01_attention_is_all_you_need.md) | [论文精读索引](./README.md) | 下一篇：*FlashAttention*（计划中）
+[← 上一篇：Attention Is All You Need](./01_attention_is_all_you_need.md) | [论文精读索引](./README.md) | [下一篇：GQA →](./06_gqa.md)
 
 </div>
 
