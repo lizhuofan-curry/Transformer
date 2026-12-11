@@ -9,7 +9,7 @@
 | 序号 | 论文标题 | Tag | 核心解决的问题与关键词 | 关联源码与笔记 | 状态 |
 | :---: | :--- | :---: | :--- | :--- | :---: |
 | 01 | [*Attention Is All You Need* (Vaswani et al., 2017)](./01_attention_is_all_you_need.md) | 架构奠基 | 彻底抛弃 RNN/CNN，以 Scaled Dot-Product Attention、Multi-Head、PE 与残差归一化奠定现代大模型基石 | [transformer.py](../src/transformer_course/transformer.py)<br>[00~15 全篇](../README.md) | ✅ 已完成 |
-| 02 | *RoFormer: Enhanced Transformer with Rotary Position Embedding* (Su et al., 2021) | 位置编码 | 为什么绝对位置编码难以长文本外推？用复数旋转矩阵让 `Q·K` 内积天然只依赖相对词距 | [02 Positional Encoding](../notes/02_positional_encoding.md) | 📝 计划中 |
+| 02 | [*RoFormer: Enhanced Transformer with Rotary Position Embedding* (Su et al., 2021)](./02_roformer_rope.md) | 位置编码 | 为什么绝对位置编码难以长文本外推？用复数旋转矩阵让 `Q·K` 内积天然只依赖相对词距 | [02_positional_encoding.py](../examples/02_positional_encoding.py)<br>[02 Positional Encoding](../notes/02_positional_encoding.md) | ✅ 已完成 |
 | 03 | *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness* (Dao et al., 2022) | 访存优化 | 为什么传统 Attention 在长序列下受限于显存带宽（HBM）？分块计算与 Online Softmax 如何省显存并提速 | [03 Self-Attention](../notes/03_self_attention.md) | 📝 计划中 |
 | 04 | *On Layer Normalization in the Transformer Architecture* (Xiong et al., 2020) & *RMSNorm* (Zhang & Sennrich, 2019) | 归一化 | 为什么现代 LLM 全用 Pre-RMSNorm 替代 Post-LayerNorm？梯度稳定性推导与去掉均值中心的提速收益 | [06 Add & Norm](../notes/06_add_norm.md)<br>[14 训练工程](../notes/14_training_engineering.md) | 📝 计划中 |
 | 05 | *GLU Variants Improve Transformer* (Shazeer, 2020) | 前馈网络 | 为什么 LLaMA/Qwen 把 ReLU FFN 换成 SwiGLU？门控线性单元与 $\frac{8}{3} d_{\text{model}}$ 参数对齐原理 | [07 Feed-Forward Network](../notes/07_ffn.md) | 📝 计划中 |

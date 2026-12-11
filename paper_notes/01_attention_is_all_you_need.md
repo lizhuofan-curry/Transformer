@@ -1,6 +1,6 @@
 <div align="center">
 
-[← 返回论文精读索引](./README.md) | [仓库首页](../README.md) | 下一篇：*RoFormer (RoPE)*（计划中）
+[← 返回论文精读索引](./README.md) | [仓库首页](../README.md) | [下一篇：RoFormer (RoPE) →](./02_roformer_rope.md)
 
 </div>
 
