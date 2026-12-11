@@ -55,7 +55,7 @@
 
 | 序号 | 论文标题 | 核心关注点 | 关联笔记章节 | 状态 |
 | :---: | :--- | :--- | :---: | :---: |
-| 01 | *Attention Is All You Need* (2017) | Transformer 原始架构、Scaled Dot-Product、Weight Tying、Label Smoothing | 00～15 全篇 | 📝 计划中 |
+| 01 | [*Attention Is All You Need* (2017)](./paper_notes/01_attention_is_all_you_need.md) | Transformer 原始架构、Scaled Dot-Product、Weight Tying、Label Smoothing | 00～15 全篇 | ✅ 已完成 |
 | 02 | *RoFormer: Enhanced Transformer with Rotary Position Embedding* (2021) | RoPE 复数旋转位置编码与相对距离内积性质 | [02](./notes/02_positional_encoding.md) | 📝 计划中 |
 | 03 | *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness* (2022) | GPU HBM / SRAM 分块在线 Softmax 与显存优化 | [03](./notes/03_self_attention.md) | 📝 计划中 |
 | 04 | *On Layer Normalization in the Transformer Architecture* (2020) & *RMSNorm* (2019) | Pre-Norm vs Post-Norm 梯度理论分析与均方根归一化简化 | [06](./notes/06_add_norm.md) | 📝 计划中 |
@@ -106,7 +106,8 @@ Transformer入门实践和底层原理/
 │   ├── 14_training_engineering.md   # Transformer 训练工程体系（Loss/AdamW/Warmup/AMP）
 │   └── 15_full_transformer.md       # 完整 Transformer 总装、全链路维度与参数精算
 ├── paper_notes/                     # 经典论文精读笔记
-│   └── README.md
+│   ├── README.md
+│   └── 01_attention_is_all_you_need.md
 ├── pyproject.toml                   # 项目依赖配置（uv 管理）
 ├── uv.lock                          # 依赖版本锁定文件
 └── README.md                        # 仓库总导航与学习路线表

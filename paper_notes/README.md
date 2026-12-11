@@ -10,7 +10,7 @@
 
 | 序号 | 论文标题 | 核心解决的问题与关键词 | 对应 `notes/` 章节 | 状态 |
 | :---: | :--- | :--- | :--- | :---: |
-| 01 | *Attention Is All You Need* (Vaswani et al., 2017) | 彻底抛弃 RNN 循环结构：Scaled Dot-Product Attention、Multi-Head、Sinusoidal PE、Weight Tying、Label Smoothing 与 Noam 学习率调度 | [00 导论](../notes/00_overview.md) ～ [15 完整总装](../notes/15_full_transformer.md) | 📝 计划中 |
+| 01 | [*Attention Is All You Need* (Vaswani et al., 2017)](./01_attention_is_all_you_need.md) | 彻底抛弃 RNN 循环结构：Scaled Dot-Product Attention、Multi-Head、Sinusoidal PE、Weight Tying、Label Smoothing 与 Noam 学习率调度 | [00 导论](../notes/00_overview.md) ～ [15 完整总装](../notes/15_full_transformer.md) | ✅ 已完成 |
 | 02 | *RoFormer: Enhanced Transformer with Rotary Position Embedding* (Su et al., 2021) | 为什么绝对位置编码难以长文本外推？用复数旋转矩阵让 `Q·K` 内积天然只依赖相对词距 | [02 Positional Encoding](../notes/02_positional_encoding.md) | 📝 计划中 |
 | 03 | *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness* (Dao et al., 2022) | 注意力真正的瓶颈在显存读写带宽（HBM vs SRAM）：分块 Tiling + Online Softmax 将 $O(L^2)$ 显存降至 $O(L)$ | [03 Self-Attention](../notes/03_self_attention.md) | 📝 计划中 |
 | 04 | *On Layer Normalization in the Transformer Architecture* (Xiong et al., 2020) & *Root Mean Square Layer Normalization* (Zhang & Sennrich, 2019) | 为什么 Post-Norm 离开 Warmup 就训崩，而 Pre-Norm 能轻松堆到上百层？为什么去掉均值中心化的 RMSNorm 更快且不掉点？ | [06 Add & Norm](../notes/06_add_norm.md)、[14 训练工程](../notes/14_training_engineering.md) | 📝 计划中 |
