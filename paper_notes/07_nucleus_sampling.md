@@ -1,6 +1,6 @@
 <div align="center">
 
-[← 上一篇：GQA](./06_gqa.md) | [论文精读索引](./README.md) | 下一篇：*FlashAttention*（计划中）
+[← 上一篇：GQA](./06_gqa.md) | [论文精读索引](./README.md) | 下一篇：*Pre-Norm & RMSNorm*（计划中）
 
 </div>
 

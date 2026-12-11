@@ -57,7 +57,7 @@
 | :---: | :--- | :--- | :---: | :---: |
 | 01 | [*Attention Is All You Need* (2017)](./paper_notes/01_attention_is_all_you_need.md) | Transformer 原始架构、Scaled Dot-Product、Weight Tying、Label Smoothing | 00～15 全篇 | ✅ 已完成 |
 | 02 | [*RoFormer: Enhanced Transformer with Rotary Position Embedding* (2021)](./paper_notes/02_roformer_rope.md) | RoPE 旋转位置编码、对半切分实现与相对距离内积性质 | [02](./notes/02_positional_encoding.md) | ✅ 已完成 |
-| 03 | *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness* (2022) | GPU HBM / SRAM 分块在线 Softmax 与显存优化 | [03](./notes/03_self_attention.md) | 📝 计划中 |
+| 03 | [*FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness* (2022)](./paper_notes/03_flashattention.md) | GPU HBM / SRAM 分块在线 Softmax 与显存优化 | [03](./notes/03_self_attention.md) | ✅ 已完成 |
 | 04 | *On Layer Normalization in the Transformer Architecture* (2020) & *RMSNorm* (2019) | Pre-Norm vs Post-Norm 梯度理论分析与均方根归一化简化 | [06](./notes/06_add_norm.md) | 📝 计划中 |
 | 05 | *GLU Variants Improve Transformer* (2020) | SwiGLU 门控线性单元与 `8/3 d_model` 参数对齐设计 | [07](./notes/07_ffn.md) | 📝 计划中 |
 | 06 | [*GQA: Training Generalized Multi-Query Transformer Models* (2023)](./paper_notes/06_gqa.md) | MHA → GQA → MQA 显存吞吐权衡与 5% Uptraining 转换 | [13](./notes/13_decoding_and_inference.md) | ✅ 已完成 |
@@ -111,6 +111,7 @@ Transformer入门实践和底层原理/
 │   ├── assets/                      # 原论文高清架构图与实验表格截图
 │   ├── 01_attention_is_all_you_need.md
 │   ├── 02_roformer_rope.md
+│   ├── 03_flashattention.md
 │   ├── 06_gqa.md
 │   └── 07_nucleus_sampling.md
 ├── pyproject.toml                   # 项目依赖配置（uv 管理）
