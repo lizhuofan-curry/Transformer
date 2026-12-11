@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🧠 Transformer 从零手写实验室
+# Transformer 入门实践与底层原理
 
-**不调 `nn.Transformer` 黑盒，用逐行 PyTorch 代码、真实训练闭环与原论文图解，把黑盒拆成玻璃盒**
+**先亲手造轮子，再胸有成竹用轮子 — 从零手写经典 Transformer、训练闭环与现代大模型核心论文精读**
 
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
@@ -15,16 +15,13 @@
 
 ---
 
-## 💡 为什么做这个仓库？
+## 📖 项目简介
 
-学习 Transformer 时，最容易掉进两个极端：要么停留在“背八股文、看架构图”，一写代码就维度报错；要么直接调 `nn.Transformer`，始终搞不清掩码怎么广播、KV Cache 省在哪里、Loss 为什么不降。
+本仓库专注于 **经典 Transformer 底层原理、核心组件 PyTorch 手写实现与奠基论文精读**。不同于直接调库跑通 Demo，这里把每一步的 **直觉类比、数学推导、张量维度流转、工程防踩坑 Q&A 以及通往现代大模型（LLaMA / Qwen / DeepSeek）的演进脉络** 沉淀成一一对应的体系化内容：
 
-这个仓库记录了**从零手写一个完整 Transformer 并让它真正“学会干活”的全过程**——不依赖现成高级封装，每一步都可以用普通笔记本 CPU 直接跑通验证：
-
-- **🧩 零黑盒纯手写**：从 `Embedding`、`Positional Encoding`、`Multi-Head Attention` 到完整 `Encoder-Decoder` 总装，全部基于基础张量运算逐行手写，附带详尽中文维度注释；
-- **📈 真实训练闭环（非玩具伪代码）**：不仅单模块能跑，还跑通了**变长序列翻转**（2000 步 100% 精确倒序）与 **《唐诗三百首》真实语料对诗**（1519 对诗句 100 Epoch 收敛，现场对出名句与原创下联）；
-- **📑 原论文高清图解 + 现代 LLM 演进**：16 篇体系化笔记 + 7 篇奠基论文精读（直接截取 arXiv 原论文架构图与实验曲线），打通到 **LLaMA / Qwen / DeepSeek（RoPE、GQA、FlashAttention、SwiGLU）** 的演进逻辑；
-- **💻 极低硬件门槛**：`uv sync` 一键配置环境，无 GPU 也能在几分钟内复现全套实验。
+- **16 篇体系化原理笔记**（`notes/00 ~ 15`）：从 Embedding 一路讲透完整模型总装、训练工程与解码策略；
+- **12 个独立可运行脚本 + 3 个核心模块**（`examples/01 ~ 12`、`src/transformer_course/`）：涵盖单组件验证、变长序列翻转闭环与《唐诗三百首》真实语料对诗；
+- **经典论文深度精读**（`paper_notes/`）：逐篇截取 arXiv 原论文高清图表，结合本仓库源码逐行对照解析。
 
 > [!NOTE]
 > **模块 Tag 说明**
