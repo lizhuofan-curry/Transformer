@@ -7,7 +7,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
 ![uv](https://img.shields.io/badge/Package-uv-DE5FE9)
-![Paper Notes](https://img.shields.io/badge/Paper%20Notes-5%2F7%20Done-2EA44F)
+![Paper Notes](https://img.shields.io/badge/Paper%20Notes-6%2F7%20Done-2EA44F)
 
 [核心学习路线](#-一核心学习路线) · [经典论文精读](#-二经典论文精读paper-notes) · [现代 LLM 演进](#-三从经典-transformer-到现代大模型演进) · [快速运行](#-四快速开始与目录结构) · [全景路线](#-五个人全景学习路线矩阵)
 
@@ -62,7 +62,7 @@
 | 01 | [*Attention Is All You Need* (2017)](./paper_notes/01_attention_is_all_you_need.md) | Transformer 原始架构、Scaled Dot-Product、Weight Tying、Label Smoothing | 00～15 全篇 | ✅ 已完成 |
 | 02 | [*RoFormer: Enhanced Transformer with Rotary Position Embedding* (2021)](./paper_notes/02_roformer_rope.md) | RoPE 旋转位置编码、对半切分实现与相对距离内积性质 | [02](./notes/02_positional_encoding.md) | ✅ 已完成 |
 | 03 | [*FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness* (2022)](./paper_notes/03_flashattention.md) | GPU HBM / SRAM 分块在线 Softmax、IO 复杂度与显存优化 | [03](./notes/03_self_attention.md) | ✅ 已完成 |
-| 04 | *On Layer Normalization in the Transformer Architecture* (2020) & *RMSNorm* (2019) | Pre-Norm vs Post-Norm 梯度理论分析与均方根归一化简化 | [06](./notes/06_add_norm.md) | 📝 计划中 |
+| 04 | [*On Layer Normalization in the Transformer Architecture* (2020) & *RMSNorm* (2019)](./paper_notes/04_prenorm_rmsnorm.md) | Pre-Norm vs Post-Norm 梯度理论分析与均方根归一化简化 | [06](./notes/06_add_norm.md) | ✅ 已完成 |
 | 05 | *GLU Variants Improve Transformer* (2020) | SwiGLU 门控线性单元与 `8/3 d_model` 参数对齐设计 | [07](./notes/07_ffn.md) | 📝 计划中 |
 | 06 | [*GQA: Training Generalized Multi-Query Transformer Models* (2023)](./paper_notes/06_gqa.md) | MHA → GQA → MQA 显存吞吐权衡与 5% Uptraining 转换 | [13](./notes/13_decoding_and_inference.md) | ✅ 已完成 |
 | 07 | [*The Curious Case of Neural Text Degeneration* (2019)](./paper_notes/07_nucleus_sampling.md) | Beam Search 退化原因分析与 Top-p 核采样动态截断 | [13](./notes/13_decoding_and_inference.md) | ✅ 已完成 |
@@ -118,6 +118,7 @@ Transformer/
 │   ├── 01_attention_is_all_you_need.md
 │   ├── 02_roformer_rope.md
 │   ├── 03_flashattention.md
+│   ├── 04_prenorm_rmsnorm.md
 │   ├── 06_gqa.md
 │   └── 07_nucleus_sampling.md
 ├── pyproject.toml                   # 项目依赖配置（uv 管理）
@@ -135,7 +136,7 @@ Transformer/
 
 | 阶段 | 仓库 | 核心学习内容 | 状态 |
 | :---: | :--- | :--- | :---: |
-| **阶段一** | **Transformer**（本仓库） | 经典架构手写实践、训练闭环与 7 篇奠基论文精读 | 🏁 即将收官 (`5/7` 论文) |
+| **阶段一** | **Transformer**（本仓库） | 经典架构手写实践、训练闭环与 7 篇奠基论文精读 | 🏁 即将收官 (`6/7` 论文) |
 | **阶段二** | [LLM-Pretrain-And-Infra](https://github.com/lizhuofan-curry/LLM-Pretrain-And-Infra) | `hugging-infra` 架构与系统打卡（GQA/MLA、RoPE、**MoE**、SSM、反向/显存账本）+ BPE、`datatrove` 清洗去重、`MiniLLM` 组装与写诗预训练 | 🔜 12-13 开营 |
 | **阶段三** | `LLM-PostTrain-And-vLLM` | SFT / LoRA / QLoRA / 拒绝采样 + PPO / GRPO-RLVR / DPO + 24GB 4090 约束下的 vLLM 投机解码、量化与压测上线 | 📅 2027-01 |
 | **视觉支线** | `Diffusion-And-GAN` | Vanilla GAN / DCGAN / WGAN-GP → DDPM / DDIM / CFG → Latent Diffusion → DiT / Flow Matching | 📅 独立专题 |
