@@ -1,6 +1,6 @@
 <div align="center">
 
-[← 上一篇：FlashAttention](./03_flashattention.md) | [论文精读索引](./README.md) | 下一篇：*SwiGLU*（计划中）
+[← 上一篇：FlashAttention](./03_flashattention.md) | [论文精读索引](./README.md) | [下一篇：SwiGLU →](./05_swiglu.md)
 
 </div>
 
